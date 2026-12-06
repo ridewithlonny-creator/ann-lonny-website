@@ -254,7 +254,7 @@ export const content = {
       addLink: "[ADD LINK]",
     },
     hero: {
-      eyebrow: "PERISHER, NSW · ACCENT, HOKKAIDO JAPAN",
+      eyebrow: "PERISHER, NSW · HOKKAIDO, JAPAN",
       title: "Personalised Ski & Snowboard Lessons",
       subtitle:
         "From your first day on snow to your next breakthrough. Beginner or experienced, learn to understand your movements and build confidence with lessons shaped around your ability and goals.",
@@ -265,7 +265,7 @@ export const content = {
       eyebrow: "About us",
       title: "Learn with confidence. Enjoy every turn.",
       intro:
-        "We both graduated from the Department of Recreational Sports at National Pingtung University of Science and Technology, then worked together as fitness coaches in Taiwan. We love surfing together; today, we are full-time ski and snowboard instructors following winter between Perisher in Australia and ACCENT in Hokkaido, Japan.",
+        "We both graduated from the Department of Recreational Sports at National Pingtung University of Science and Technology, then worked together as fitness coaches in Taiwan. We love surfing together; today, we are full-time ski and snowboard instructors following winter between Perisher in Australia and Hokkaido, Japan.",
       photoLabel: "[LONNY & ANN PHOTO]",
       points: [
         {
@@ -278,7 +278,7 @@ export const content = {
         },
         {
           title: "Where we teach",
-          text: "Perisher, New South Wales in the Southern Hemisphere season, and with ACCENT in Hokkaido, Japan during the Northern Hemisphere season.",
+          text: "During the Southern Hemisphere winter, we teach in Perisher, New South Wales. In Hokkaido, Japan, we work with EPIC in Niseko and ACCENT in Kiroro and Rusutsu, offering private ski and snowboard lessons. Please contact us in advance to confirm lesson locations and arrangements.",
         },
       ],
     },
@@ -349,7 +349,7 @@ export const content = {
       chooseRegion: "Choose your lesson location",
       regions: {
         japan: {
-          label: "Japan · Hokkaido · ACCENT",
+          label: "Japan · Hokkaido",
           steps: [
             {
               title: "Step 1 — Check Lesson Prices",
@@ -365,7 +365,7 @@ export const content = {
             },
             {
               title: "Step 4 — Receive Your Invoice and Pay",
-              text: "Accent will send your invoice. Please pay by the deadline shown on it. Your instructor and lesson time are not officially reserved before payment.",
+              text: "Once you receive your invoice, please pay by the deadline shown on it. Your instructor and lesson time are not officially reserved before payment.",
             },
             {
               title: "Step 5 — Receive Your Booking Confirmation",
@@ -419,17 +419,11 @@ export const content = {
         },
         {
           question: "Can I have a lesson at HANAZONO?",
-          answer: "For the 2026–27 season, we do not start lessons within HANAZONO. If you would like to ski or snowboard there, contact us in advance to discuss starting at another permitted location and riding into HANAZONO, subject to your ability, the day's snow conditions and resort rules. If you are staying in HANAZONO, we can also discuss picking you up to take you to another permitted resort for your lesson. Please confirm the meeting and pick-up locations, transport and lesson arrangements with us in advance.",
+          answer: "For the 2026–27 season, we cannot meet students or start lessons within the HANAZONO ski resort. If you would like to ski or snowboard at HANAZONO, we can start at another permitted location and enter HANAZONO together by skiing, snowboarding or taking a shuttle bus, subject to your ability, snow conditions and resort rules. If you're staying in HANAZONO, we can also arrange a pick-up and take you to another permitted resort for your lesson. Please contact us in advance to confirm pick-up locations, transport and lesson arrangements.",
         },
         {
-          question: "Does sending an enquiry confirm my booking?",
-          answer:
-            "No. Your lesson is confirmed only after the applicable booking and payment steps are complete and you receive our private or written confirmation.",
-        },
-        {
-          question: "Can I request a specific instructor?",
-          answer:
-            "Yes. You are also welcome to book both of us for the same lesson, which can make the lesson more flexible. All arrangements remain subject to instructor availability.",
+          question: "Can I have a lesson at Niseko Village?",
+          answer: "For the 2026–27 season, we cannot start lessons within the Niseko Village ski resort, or meet or pick up students at locations other than the car park. If you are staying in Niseko Village, we can only meet at the car park before travelling together to another permitted resort to start your lesson. Please contact us in advance to confirm the meeting location, transport and lesson arrangements.",
         },
         {
           question: "What is the minimum age for lessons?",
@@ -450,6 +444,11 @@ export const content = {
           question: "What happens if the weather is bad?",
           answer:
             "Unless the resort officially cancels lessons for safety reasons, lessons normally continue during snowfall, strong winds, poor visibility or partial lift closures. We use the terrain, lifts and snow conditions available that day to choose exercises suited to your ability and goals, so poor weather does not mean you will miss out on meaningful learning.",
+        },
+        {
+          question: "Does sending an enquiry confirm my booking?",
+          answer:
+            "No. Your lesson is confirmed only after the applicable booking and payment steps are complete and you receive our private or written confirmation.",
         },
       ],
     },
@@ -510,7 +509,7 @@ export const content = {
           {
             title: "Sharing and overseas processing",
             body:
-              "We share only information reasonably required to arrange or deliver a lesson with relevant snow schools and service providers, which may include Perisher in Australia, Accent in Japan, booking-form and invoice services, and the communication platform you choose. Information may therefore be processed in Australia, Japan and other countries where those providers operate. Each third-party service handles information under its own privacy policy and security practices.",
+              "We share only information reasonably required to arrange or deliver a lesson with relevant snow schools and service providers, which may include Perisher in Australia, the relevant snow school in Japan, booking-form and invoice services, and the communication platform you choose. Information may therefore be processed in Australia, Japan and other countries where those providers operate. Each third-party service handles information under its own privacy policy and security practices.",
           },
           {
             title: "Children's information",
@@ -558,7 +557,7 @@ export const content = {
       addLink: "[加入連結]",
     },
     hero: {
-      eyebrow: "澳洲新州 PERISHER · 日本北海道 ACCENT",
+      eyebrow: "澳洲新州 PERISHER · 日本北海道",
       title: "專屬於你的雙板與單板課程",
       subtitle:
         "從第一次上雪，到下一次突破。不論初學或進階，我們都會依你的程度與目標調整課程，幫助你理解動作、建立信心，找到適合自己的進步方式。",
@@ -569,7 +568,7 @@ export const content = {
       eyebrow: "關於我們",
       title: "建立信心，享受每一個轉彎。",
       intro:
-        "我們都是屏東科技大學休閒運動系的校友，畢業後曾在台灣一起擔任健身教練。我們喜歡一起衝浪；現在，我們成為往返澳洲 Perisher 與日本北海道 ACCENT 的全職雙板與單板教練。",
+        "我們都是屏東科技大學休閒運動系的校友，畢業後曾在台灣一起擔任健身教練。我們喜歡一起衝浪；現在，我們成為往返澳洲 Perisher 與日本北海道的全職雙板與單板教練。",
       photoLabel: "[LONNY 與 ANN 合照]",
       points: [
         {
@@ -582,7 +581,7 @@ export const content = {
         },
         {
           title: "我們在哪裡教學",
-          text: "南半球雪季在澳洲新州 Perisher，北半球雪季在日本北海道 ACCENT。",
+          text: "南半球雪季在澳洲新州 Perisher 教學。在日本北海道，我們於二世谷（Niseko）與 EPIC 合作授課，並於喜樂樂（Kiroro）及留壽都（Rusutsu）與 ACCENT 合作，提供雙板與單板私人教學。實際授課地點及課程安排，歡迎提前與我們確認。",
         },
       ],
     },
@@ -650,7 +649,7 @@ export const content = {
       chooseRegion: "選擇上課地點",
       regions: {
         japan: {
-          label: "日本 · 北海道 · ACCENT",
+          label: "日本 · 北海道",
           steps: [
             {
               title: "Step 1 — 查看課程價格",
@@ -666,7 +665,7 @@ export const content = {
             },
             {
               title: "Step 4 — 收到 Invoice 並付款",
-              text: "Accent 寄送 Invoice，請於帳單指定期限內完成付款。付款前，教練與時段尚未正式保留。",
+              text: "收到 Invoice 後，請於帳單指定期限內完成付款。付款前，教練與時段尚未正式保留。",
             },
             {
               title: "Step 5 — 收到訂課確認",
@@ -720,16 +719,11 @@ export const content = {
         },
         {
           question: "可以在 HANAZONO（花園）上課嗎？",
-          answer: "2026–27 雪季，我們目前不在 HANAZONO 園區內開始課程。如果希望前往 HANAZONO 滑雪，可以提前與我們討論從其他允許地點開始課程，再依學生程度、當天雪況與雪場規定安排滑行進入。如果你住在 HANAZONO，也可以提前聯絡我們，確認接載至其他允許的雪場上課的安排。實際集合、接送地點、交通及課程安排，請事先與我們確認。",
+          answer: "2026–27 雪季，我們不能在 HANAZONO 雪場內與學生集合或開始課程。如果希望在 HANAZONO 滑雪，可以從其他允許的地點開始課程，再依照學生程度、當天雪況及雪場規定，一起滑行或搭乘接駁車進入 HANAZONO。如果你住在 HANAZONO，我們也可以安排接載，帶你前往其他允許的雪場上課。實際接送地點、交通方式及課程安排，請提前與我們確認。",
         },
         {
-          question: "送出詢問後，是否代表已經完成訂課？",
-          answer: "不是。完成適用的訂課與付款流程，並收到我們的私訊或書面確認後，課程才算正式成立。",
-        },
-        {
-          question: "可以指定教練嗎？",
-          answer:
-            "可以。也歡迎同時預約我們兩位一起上課，雙教練安排能讓課程更加彈性、自由；實際安排仍需依教練時間確認。",
+          question: "可以在 Niseko Village（二世谷村）上課嗎？",
+          answer: "2026–27 雪季，我們不能在 Niseko Village 雪場內開始課程，也不能在停車場以外的雪場地點與學生集合或接載學生。如果你住在 Niseko Village，我們只能在停車場集合，再一同前往其他允許的雪場開始課程。實際停車場集合位置、交通方式及課程安排，請提前與我們確認。",
         },
         {
           question: "最小幾歲能開始上課？",
@@ -750,6 +744,10 @@ export const content = {
           question: "如果天氣不好怎麼辦？",
           answer:
             "除非雪場基於安全考量正式取消課程，否則遇到降雪、強風、能見度不佳或部分纜車停駛時，課程通常仍會照常進行。我們會依照當天開放的地形、纜車與雪況，安排適合你程度與目標的練習，因此不用擔心天氣不好就學不到東西。",
+        },
+        {
+          question: "送出詢問後，是否代表已經完成訂課？",
+          answer: "不是。完成適用的訂課與付款流程，並收到我們的私訊或書面確認後，課程才算正式成立。",
         },
       ],
     },
@@ -810,7 +808,7 @@ export const content = {
           {
             title: "資料分享與跨境處理",
             body:
-              "為了安排或提供課程，我們只會向相關雪校及服務供應商分享合理必要的資料，可能包括澳洲 Perisher、日本 Accent、訂課表單與 Invoice 服務，以及你選擇使用的通訊平台。因此，資料可能在澳洲、日本及上述服務供應商營運所在的其他國家或地區處理；各第三方服務會依其自己的隱私權政策與安全措施處理資料。",
+              "為了安排或提供課程，我們只會向相關雪校及服務供應商分享合理必要的資料，可能包括澳洲 Perisher、相關日本雪校、訂課表單與 Invoice 服務，以及你選擇使用的通訊平台。因此，資料可能在澳洲、日本及上述服務供應商營運所在的其他國家或地區處理；各第三方服務會依其自己的隱私權政策與安全措施處理資料。",
           },
           {
             title: "兒童資料",

@@ -157,41 +157,69 @@ test("Japan booking requires full payment verification and a private confirmatio
     assert.ok(position > previous, `${title} should appear in the agreed order`);
     previous = position;
   }
-  assert.match(booking, /Accent 寄送 Invoice/);
-  assert.match(booking, /帳單指定期限內完成付款/);
+  assert.match(booking, /收到 Invoice 後，請於帳單指定期限內完成付款/);
+  assert.match(booking, /付款前，教練與時段尚未正式保留/);
+  assert.doesNotMatch(booking, /\b(?:EPIC|ACCENT)\b/i);
   assert.match(booking, /我們核實收到全額款項後，會透過私訊確認，完成訂課/);
   assert.doesNotMatch(booking, /完成付款後，課程才會正式成立/);
 
   const source = await readFile(new URL("app/content.ts", projectRoot), "utf8");
   assert.match(source, /Step 1 — Check Lesson Prices/);
-  assert.match(source, /Accent will send your invoice/);
+  assert.match(source, /Once you receive your invoice, please pay by the deadline shown on it\. Your instructor and lesson time are not officially reserved before payment/);
   assert.match(source, /After we verify receipt of full payment, we will confirm your booking by private message/);
 });
 
 test("Hokkaido, Hanazono FAQ, group limits and shared Instagram render correctly", async () => {
   const html = await (await render()).text();
-  assert.match(html, /日本北海道 ACCENT/);
-  assert.doesNotMatch(html, /日本北海道二世谷|日本二世谷 Accent/);
+  assert.match(html, /澳洲新州 PERISHER · 日本北海道/);
+  assert.match(html, /二世谷（Niseko）與 EPIC 合作授課，並於喜樂樂（Kiroro）及留壽都（Rusutsu）與 ACCENT 合作/);
+  assert.match(html, /可能包括澳洲 Perisher、相關日本雪校/);
   const questions = [...html.matchAll(/<summary><span>(\d+)<\/span>(.*?)<i /g)];
-  assert.match(questions[0][2], /日本課程價格包含哪些教學價值/);
-  assert.match(questions[1][2], /可以在 HANAZONO（花園）上課嗎/);
-  assert.match(questions[5][2], /最多幾人/);
+  assert.deepEqual(questions.map(([, , question]) => question), [
+    "日本課程價格包含哪些教學價值？",
+    "可以在 HANAZONO（花園）上課嗎？",
+    "可以在 Niseko Village（二世谷村）上課嗎？",
+    "最小幾歲能開始上課？",
+    "最多幾人能一起上課？",
+    "課程價格如何確認？",
+    "如果天氣不好怎麼辦？",
+    "送出詢問後，是否代表已經完成訂課？",
+  ]);
   const faq = html.match(/<div class="faq-list"[^>]*>([\s\S]*?)<\/section>/)[1];
   const details = [...faq.matchAll(/<details([^>]*)>/g)];
   assert.equal(details.length, 8);
   assert.match(details[0][1], /\bopen\b/);
   for (const detail of details.slice(1)) assert.doesNotMatch(detail[1], /\bopen\b/);
-  assert.match(html, /從其他允許地點開始課程/);
+  const hanazono = faq.split("</details>")[1];
+  assert.match(hanazono, /不能在 HANAZONO 雪場內與學生集合或開始課程/);
+  assert.match(hanazono, /從其他允許的地點開始課程，再依照學生程度、當天雪況及雪場規定，一起滑行或搭乘接駁車進入 HANAZONO/);
+  assert.match(hanazono, /住在 HANAZONO，我們也可以安排接載，帶你前往其他允許的雪場上課/);
+  assert.match(hanazono, /實際接送地點、交通方式及課程安排，請提前與我們確認/);
+  assert.match(faq, /不能在 Niseko Village 雪場內開始課程，也不能在停車場以外的雪場地點與學生集合或接載學生/);
+  assert.match(faq, /只能在停車場集合，再一同前往其他允許的雪場開始課程/);
   assert.match(html, /Hirafu（比羅夫）／Annupuri（安努普利）/);
-  assert.match(html, /2026–27 雪季，我們目前不在 HANAZONO 園區內開始課程/);
-  assert.match(html, /確認接載至其他允許的雪場上課的安排/);
-  assert.match(html, /實際集合、接送地點、交通及課程安排，請事先與我們確認/);
-  assert.doesNotMatch(html, /跨雪場接送服務尚未確認/);
   const contentSource = await readFile(new URL("app/content.ts", projectRoot), "utf8");
-  assert.match(contentSource, /we do not start lessons within HANAZONO/);
-  assert.match(contentSource, /picking you up to take you to another permitted resort/);
-  assert.match(contentSource, /confirm the meeting and pick-up locations, transport and lesson arrangements with us in advance/);
-  assert.doesNotMatch(html, /2026 年 10 月多再次確認/);
+  assert.match(contentSource, /work with EPIC in Niseko and ACCENT in Kiroro and Rusutsu/);
+  assert.match(contentSource, /Perisher in Australia, the relevant snow school in Japan/);
+  assert.doesNotMatch(contentSource, /Can I request a specific instructor\?|可以指定教練嗎？/);
+  const englishFaq = contentSource.split("    faq: {")[1].split("    contact: {")[0];
+  assert.deepEqual([...englishFaq.matchAll(/question: "([^"]+)"/g)].map(([, question]) => question), [
+    "What does our Japan lesson price reflect?",
+    "Can I have a lesson at HANAZONO?",
+    "Can I have a lesson at Niseko Village?",
+    "What is the minimum age for lessons?",
+    "How many people can join one lesson?",
+    "How is the lesson price confirmed?",
+    "What happens if the weather is bad?",
+    "Does sending an enquiry confirm my booking?",
+  ]);
+  const englishHanazono = englishFaq.split('question: "Can I have a lesson at HANAZONO?"')[1].split("question:")[0];
+  assert.match(englishHanazono, /cannot meet students or start lessons within the HANAZONO ski resort/);
+  assert.match(englishHanazono, /start at another permitted location and enter HANAZONO together by skiing, snowboarding or taking a shuttle bus, subject to your ability, snow conditions and resort rules/);
+  assert.match(englishHanazono, /staying in HANAZONO, we can also arrange a pick-up and take you to another permitted resort for your lesson/);
+  assert.match(englishHanazono, /contact us in advance to confirm pick-up locations, transport and lesson arrangements/);
+  assert.match(englishFaq, /cannot start lessons within the Niseko Village ski resort, or meet or pick up students at locations other than the car park/);
+  assert.match(englishFaq, /only meet at the car park before travelling together to another permitted resort to start your lesson/);
   assert.match(html, /澳洲私人教練課每位教練最多帶 5 人/);
   assert.match(html, /日本課程每位教練帶一組，最多 4 人/);
   assert.match(html, /href="https:\/\/www\.instagram\.com\/alcouplelife\/" target="_blank" rel="noopener noreferrer"/);

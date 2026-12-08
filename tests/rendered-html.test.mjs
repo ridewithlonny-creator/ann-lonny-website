@@ -146,6 +146,24 @@ test("sections follow the agreed reading order and pricing defaults to Japan", a
   assert.match(html, /130,000/);
 });
 
+test("each coach has the correct mobile LINE link, WeChat ID and desktop QR images", async () => {
+  const html = await (await render()).text();
+  for (const [person, lineUrl, wechatId] of [
+    ["lonny", "https://line.me/ti/p/yPPubbeZbo", "Lonny210614"],
+    ["ann", "https://line.me/ti/p/KkxgYrwbGI", "Annsnowsport"],
+  ]) {
+    const card = html.match(new RegExp(`<section class="contact-person" aria-labelledby="contact-${person}">([\\s\\S]*?)</section>`))?.[1];
+    assert.ok(card, `Missing contact card for ${person}`);
+    assert.ok(card.includes(`class="contact-button contact-mobile" href="${lineUrl}"`));
+    assert.ok(card.includes(`class="contact-button contact-desktop" href="/assets/images/contact/${person}-line-qr.jpg"`));
+    assert.ok(card.includes(`class="contact-button contact-desktop" href="/assets/images/contact/${person}-wechat-qr.jpg"`));
+    assert.ok(card.includes(`class="wechat-qr-link" href="/assets/images/contact/${person}-wechat-qr.jpg"`));
+    assert.match(card, /class="contact-button wechat-copy" type="button"/);
+    assert.ok(card.includes(`<small>ID：${wechatId}</small>`));
+    assert.match(card, /class="wechat-feedback" role="status"/);
+  }
+});
+
 test("Japan booking requires full payment verification and a private confirmation", async () => {
   const html = await (await render()).text();
   const booking = html.match(/<section id="booking"[\s\S]*?<\/section>/)?.[0];

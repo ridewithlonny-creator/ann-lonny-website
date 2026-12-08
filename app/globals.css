@@ -1249,6 +1249,59 @@ a.contact-button:active {
   color: var(--ink-soft);
 }
 
+.contact-actions .contact-desktop {
+  display: none;
+}
+
+.wechat-copy {
+  width: 100%;
+  color: inherit;
+  font-family: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.wechat-copy:disabled {
+  cursor: wait;
+}
+
+.wechat-qr-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding-inline: 8px;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  text-decoration: underline;
+}
+
+.wechat-feedback {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+}
+
+.wechat-id {
+  width: 100%;
+  margin-top: 6px;
+  padding: 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+}
+
+@media (min-width: 680px) and (hover: hover) and (pointer: fine) {
+  .contact-actions .contact-desktop {
+    display: flex;
+  }
+
+  .contact-actions .contact-mobile {
+    display: none;
+  }
+}
+
 .social-panel {
   max-width: 780px;
   text-align: center;

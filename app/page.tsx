@@ -16,6 +16,47 @@ import {
 
 const contactPeople = ["lonny", "ann"] as const;
 
+function WeChatContact({ id, href, name, locale }: { id: string; href: string; name: string; locale: Locale }) {
+  const [status, setStatus] = useState<"copying" | "copied" | "failed" | null>(null);
+  const t = content[locale].contact;
+  const label = t.platforms.wechat;
+  const detail = t.idPrefix + id;
+
+  async function copyId() {
+    setStatus("copying");
+    try {
+      await navigator.clipboard.writeText(id);
+      setStatus("copied");
+    } catch {
+      setStatus("failed");
+    }
+  }
+
+  return (
+    <div className="wechat-contact">
+      <a className="contact-button contact-desktop" href={href} target="_blank" rel="noreferrer" aria-label={`${name} — ${label} — ${t.viewQr}`}>
+        <span className="contact-button-copy"><span>{label}</span><small>{detail}</small></span>
+        <i aria-hidden="true">↗</i>
+      </a>
+      <div className="contact-mobile">
+        <button className="contact-button wechat-copy" type="button" onClick={copyId} disabled={status === "copying"} aria-label={`${t.copyWeChatId} — ${name}`}>
+          <span className="contact-button-copy">
+            <span>{status === "copying" ? t.copyingTemplate : t.copyWeChatId}</span>
+            <small>{detail}</small>
+          </span>
+        </button>
+        <a className="wechat-qr-link" href={href} target="_blank" rel="noreferrer" aria-label={`${t.viewQr} — ${name} — ${label}`}>{t.viewQr}</a>
+        <p className="wechat-feedback" role="status">
+          {status === "copied" ? t.weChatCopied : status === "failed" ? t.weChatCopyFallback : ""}
+        </p>
+        {status === "failed" && (
+          <input className="wechat-id" type="text" aria-label={`${name} — ${label} ID`} readOnly value={id} onFocus={(event) => event.currentTarget.select()} />
+        )}
+      </div>
+    </div>
+  );
+}
+
 function buildContactHref(
   person: (typeof contactPeople)[number],
   platform: (typeof contactPlatforms)[number]["key"],
@@ -528,6 +569,36 @@ export default function Home() {
                   {contactPlatforms.map((platform) => {
                     const href = buildContactHref(person, platform.key, locale);
                     const label = t.contact.platforms[platform.key];
+                    const name = t.contact.people[person].name;
+
+                    if (platform.key === "line") {
+                      const line = siteConfig.contact[person].line;
+                      return (
+                        <div className="line-contact" key={platform.key}>
+                          <a className="contact-button contact-mobile" href={line.href} aria-label={`${t.contact.lineAdd} — ${name}`}>
+                            <span className="contact-button-copy"><span>{t.contact.lineAdd}</span><small>{line.detail[locale]}</small></span>
+                            <i aria-hidden="true">↗</i>
+                          </a>
+                          <a className="contact-button contact-desktop" href={line.qrHref} target="_blank" rel="noreferrer" aria-label={`${name} — ${label} — ${t.contact.viewQr}`}>
+                            <span className="contact-button-copy"><span>{label}</span><small>{line.detail[locale]}</small></span>
+                            <i aria-hidden="true">↗</i>
+                          </a>
+                        </div>
+                      );
+                    }
+
+                    if (platform.key === "wechat") {
+                      const wechat = siteConfig.contact[person].wechat;
+                      return wechat.id ? (
+                        <WeChatContact key={`${platform.key}-${locale}`} id={wechat.id} href={wechat.href} name={name} locale={locale} />
+                      ) : (
+                        <a key={platform.key} className="contact-button" href={wechat.href} target="_blank" rel="noreferrer" aria-label={`${name} — ${label} — ${t.contact.viewQr}`}>
+                          <span className="contact-button-copy"><span>{label}</span><small>{t.contact.viewQr}</small></span>
+                          <i aria-hidden="true">↗</i>
+                        </a>
+                      );
+                    }
+
                     const detail = siteConfig.contact[person][platform.key].detail[locale];
 
                     return href ? (

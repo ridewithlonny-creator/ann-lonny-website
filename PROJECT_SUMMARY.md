@@ -4,6 +4,8 @@
 
 ## 核對基準
 
+- 2026-12-12 19:47:35（JST）：Phase 8C 已正式部署至 `annlonny-website`，Version `7f3b145d-c62c-4a3b-9847-516809e9e788` 承接 100% 流量。來源為 `codex/security-8b-rc` 的 `b7f72e6c89fa930a5d2319c661043fb69f51686a`，本機備份 Tag：`backup-cloudflare-security-8c-2026-12-12`。候選版 15／15、自動化發布前重點測試 3／3、使用者驗收 14／14。正式版含雙語隱私聲明與安全修補，不含 Phase 7 自訂事件；既有 Web Analytics beacon 保留。舊版 `1eeacd42-df2c-46bf-ae5e-531d6b3461ae` 僅供緊急短期回退，含已知安全風險。GitHub main、Preview 與 Vercel 未變更。
+
 - 2026-12-12：Phase 8B 使用 React／RSC 19.3.1、vinext 1.4.8、Next 16.5.1、Vite 8.4.2 及 plugin-rsc 0.5.41。正式候選分支 `codex/security-8b-rc` 不含自訂事件；完整開發分支 `codex/privacy-first-marketing-analytics` 保留 Preview 事件。兩者均未正式部署。切換分支後使用獨立 node_modules、凍結 lockfile 重裝及重建，不使用舊版建置產物。
 
 - SEO 與分析（2026 年 12 月 12 日）：Search Console 網域資源已以根網域 TXT 驗證；Sitemap 已提交，首頁通過即時檢查並已要求索引，但尚未收錄。Cloudflare Web Analytics 原已啟用，自動注入單一 beacon；未增加追蹤工具或重部署。

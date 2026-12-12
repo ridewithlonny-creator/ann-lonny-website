@@ -17,6 +17,10 @@
 
 ## [2026-12-12]
 
+### Security
+
+- 將已驗收的獨立安全候選版部署至 Cloudflare 正式官網，包含雙語隱私聲明、安全標頭與相依修補，不啟用自訂行銷事件。
+
 ### Documentation
 
 - 記錄已驗證的 Search Console、Sitemap、既有 Web Analytics 及暫行 Cloudflare 開發基準。

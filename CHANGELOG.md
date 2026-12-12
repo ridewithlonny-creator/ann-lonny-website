@@ -6,6 +6,10 @@
 
 ## [2026-12-12]
 
+### Documentation
+
+- 記錄 Cloudflare 正式版本備份、預覽驗收、人工授權部署與回退流程，並同步更新 `PROJECT_SUMMARY.md`。
+
 ### Added
 
 - 新增 Cloudflare 官網正式部署設定、正式建置防索引殘留檢查及操作說明。

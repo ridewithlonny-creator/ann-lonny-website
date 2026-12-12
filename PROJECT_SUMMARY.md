@@ -4,6 +4,8 @@
 
 ## 核對基準
 
+- 正式 Cloudflare 程式版本已用 `backup-cloudflare-production-2026-12-12` 備份；Tag 指向實際部署的 `387936c`。正式部署採人工作業，必須經使用者授權。
+
 - Cloudflare 遷移第二階段（2026 年 12 月 12 日）：正式官網為 https://annlonny.com/，使用獨立 `annlonny-website` Worker。正式產物提交 `387936c`，Cloudflare Version `1eeacd42-df2c-46bf-ae5e-531d6b3461ae`；GitHub main 與原 Vercel 站保留。WWW 與官網根網域的 HTTP 透過精確的 Cloudflare 規則 301 到 HTTPS 主網址。
 
 - Cloudflare 遷移第一階段（2026 年 12 月 12 日）：以 Vercel 正式提交 `a093074` 為基準，保留既有 vinext 與原生 Next.js 建置；Cloudflare 預覽使用獨立 Worker、靜態資源優先及防索引，未切換正式網域。
@@ -70,7 +72,7 @@ Ann&Lonny 是一個繁體中文／英文雙語的單頁式個人品牌網站，�
 
 ### 部署狀態
 
-- 對外使用的 Vercel 正式網站：<https://ann-lonny-website.vercel.app/>；此網址必須保留，既有學生不需要更換連結。
+- Cloudflare Workers 的 <https://annlonny.com/> 是正式品牌官網；<https://ann-lonny-website.vercel.app/> 是原 Vercel 備援，保留既有網址。測試、正式與 Snow Journey 的 Worker 分開管理。
 - 2026 年 8 月 16 日已將提交 `61e8efa` 成功發布至同一個 Vercel 正式網址，包含 Ann 的親子滑雪簡介更新。
 - OpenAI Sites 專案只保留作內部用途，已恢復為僅限擁有者存取，不作為對外網站。
 - 2026 年 9 月 19 日已將價格表、澳洲訂課流程、兒童年齡說明、區塊排序與 About 合照發布至原 Vercel 網址；提交 `70cf0a1` 的 Vercel 狀態為 success，且已在正式網站驗證內容與中英文切換。

@@ -191,15 +191,18 @@ git push -u origin main
 - 使用經驗收的 Git 提交與鎖定依賴，執行 `pnpm run build:cloudflare-production`。此指令禁止預覽標頭進入正式產物，並將 vinext 的長效快取限於帶有版本雜湊的 JS／CSS，不包含照片或 QR Code。
 - 先以 `pnpm exec wrangler deploy --config wrangler.website-production.jsonc --dry-run` 核對設定與產物。**移除 `--dry-run` 會上傳正式 Worker，並套用根網域及 www 的 Custom Domains**；只在確認正確帳戶、網域與發布授權後執行。不要將此設定用於預覽。
 - Cloudflare Redirect Rules 單獨管理：精確限定 `www.annlonny.com`，以及使用 HTTP 的 `annlonny.com`；導向 `https://annlonny.com`，保留路徑與查詢字串。不更動 Journey 子網域或整區 SSL 設定。
-- 確認正式首頁與靜態資產可索引，canonical 與 sitemap 使用品牌主網址。不把 Preview Worker 當作正式回退版本。保留原 Vercel 正式部署與備份 Tag；GitHub main 的合併須等 Vercel 自動部署策略另行確認。
+- 確認正式首頁與靜態資產可索引，canonical 與 sitemap 使用品牌主網址。發布後記錄 `git rev-parse HEAD`、Worker Version ID 與驗證結果。
+- 回退時，只能選已驗收的 Production Worker 版本；若無可用版本，從 `backup-cloudflare-production-2026-12-12` 另開乾淨的工作目錄，用正式設定重建。不要用帶有 `noindex` 的 Preview 當正式版本。原 Vercel 站及 `backup-vercel-before-cloudflare-production-2026-12-12` 暫時保留。
 
-## 從 GitHub 匯入 Vercel
-
-### Cloudflare 遷移預覽（不替代 Vercel）
+## Cloudflare 測試站
 
 - 確認目前帳戶、指定 Worker 名稱與 Free 額度後，執行 `pnpm run build:cloudflare-preview`；使用已安裝版本的 `pnpm exec wrangler deploy --config wrangler.website-preview.jsonc --dry-run` 檢查目標和綁定。
-- 驗證無正式 routes 後，以同一設定檔執行部署（移除 `--dry-run`）。只使用 `workers.dev`；不連接 Git 自動部署、不設定品牌網域、不需要 Secrets 或資料庫。
-- 驗收首頁與靜態資產的 `X-Robots-Tag: noindex, nofollow`、預覽 sitemap 404 與不存在頁面的 404。此設定檔不可直接拿去綁正式網域；正式版使用獨立設定、乾淨的普通建置（不執行預覽標頭腳本）及 `ANNLONNY_WEBSITE_MODE=production`。
+- 驗證無正式 routes 後，以同一設定檔執行部署（移除 `--dry-run`）。測試 Worker 為 `annlonny-website-migration-preview`，只使用 `workers.dev`；不連接 Git 自動部署、不設定品牌網域、不需要 Secrets 或資料庫。
+- 驗收首頁與靜態資產的 `X-Robots-Tag: noindex, nofollow`、預覽 sitemap 404 與不存在頁面的 404。不得將測試設定檔用於正式網域。
+
+## Vercel 舊站備援（不作為日常發布流程）
+
+保留 <https://ann-lonny-website.vercel.app/>。以下是必要時復原 Vercel 的歷史設定；不要在日常開發重新連接、匯入或部署此站。若要重新連接，須另外取得授權並先確認觸發行為。
 
 ### 1. 登入並授權 GitHub
 
@@ -239,36 +242,10 @@ git push -u origin main
 
 ## 未來更新網站
 
-每次修改後先在本機檢查：
-
-```powershell
-pnpm run lint
-pnpm run test
-pnpm run build:vercel
-```
-
-確認通過後提交並推送：
-
-```powershell
-git status
-git add .
-git commit -m "Update website content"
-git push
-```
-
-- 推送到 `main`：Vercel 會自動更新正式網站。
-- 推送到其他分支或 Pull Request：Vercel 通常會建立 Preview Deployment。
-- 若不希望立即更新正式網站，先建立新分支再推送。
-
-## 自訂網域
-
-1. 打開 Vercel 專案。
-2. 前往 `Settings` → `Domains`。
-3. 輸入已購買的網域。
-4. 到網域供應商新增 Vercel 顯示的 DNS 記錄。
-5. 等待 DNS 與 HTTPS 憑證生效。
-
-新增網域與修改 DNS 都需要你登入相對應的平台並確認。
+1. 確認舊 Vercel 專案已隔離 Git 自動部署，且正式 Worker 未連接 Git。完成首次同步後，以最新 GitHub `main` 作為開發基準，另開分支。
+2. 完成修改後依範圍執行 `pnpm run lint`、`pnpm run typecheck`、`pnpm run test`。使用測試設定發布至獨立 Preview Worker，核對防索引並請使用者驗收。
+3. 安全合併已驗收的版本至 `main`。合併不等於上線；取得使用者正式部署授權後，才使用上方正式建置與 Wrangler 設定發布。
+4. 上線後快查首頁、HTTPS、www 轉址、SEO、聯絡入口與 Worker 版本，並記錄來源 Commit。官網與 Snow Journey 使用獨立 Repository、Worker、部署及資料，不得互相改動。
 
 ## 未來增加照片教學或 YouTube
 

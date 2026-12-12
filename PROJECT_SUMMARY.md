@@ -4,6 +4,8 @@
 
 ## 核對基準
 
+- 2026-12-12：Phase 7B／8 僅部署至 Preview（來源 `e819308`，版本 `f30c99ce-06f0-4545-b9f7-54cd7d88d434`），保留 noindex。免費 Analytics Engine 已啟用，`annlonny_website_marketing_preview` 加權 SQL 查得 6 筆模擬事件，非真實學生行為。Phase 5 舊 Preview：`ad490f7a-305a-4d68-a37c-f460bdfca21f`。
+
 - Phase 8：官網 Workers 模式只讓事件端點處理 POST，其餘請求只接受 GET／HEAD；HTML 回應限制嵌入、物件、基底網址與不使用的裝置權限。正式站仍未部署此修正。需另行核對 React Server Components 相依版本更新。
 
 - SEO 與分析（2026 年 12 月 12 日）：Search Console 網域資源已以根網域 TXT 驗證；Sitemap 已提交，首頁通過即時檢查並已要求索引，但尚未收錄。Cloudflare Web Analytics 原已啟用，自動注入單一 beacon；未增加追蹤工具或重部署。

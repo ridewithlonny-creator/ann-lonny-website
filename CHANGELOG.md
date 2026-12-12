@@ -6,6 +6,10 @@
 
 ## [Unreleased]
 
+### 2026-12-12 — Preview
+
+- 啟用免費 Analytics Engine，在獨立測試資料集驗證 6 筆模擬事件及加權查詢，並更新專案摘要。
+
 ### Security
 
 - 限制官網渲染器接受的 HTTP 方法，補充 HTML 安全標頭、測試與專案摘要。

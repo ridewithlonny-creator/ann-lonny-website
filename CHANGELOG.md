@@ -6,6 +6,11 @@
 
 ## [Unreleased]
 
+### 2026-12-12 — Security
+
+- 同步修補 React／RSC、Next、vinext、Vite、RSC 外掛與 Windows 建置相依，調整型別產生、快取標頭檢查及 SSR 測試，更新專案摘要。
+- 從 Phase 5 獨立整合唯讀請求限制及 HTML 安全標頭，不包含行銷事件端點或資料集。
+
 ### Fixed
 
 - 修正中英文隱私聲明，補充 Cloudflare Web Analytics 的用途與範圍，並更新回歸測試及 `PROJECT_SUMMARY.md`。

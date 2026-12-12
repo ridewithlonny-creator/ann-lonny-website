@@ -11,18 +11,18 @@
     "build": "node node_modules/vinext/dist/cli.js build",
     "build:cloudflare-preview": "pnpm run build && node scripts/prepare-cloudflare-preview.mjs",
     "build:cloudflare-production": "pnpm run build && node scripts/check-cloudflare-production.mjs",
-    "build:vercel": "tsc --noEmit && next build",
+    "build:vercel": "next typegen && tsc --noEmit && next build",
     "start": "node node_modules/vinext/dist/cli.js start",
     "test": "node node_modules/vinext/dist/cli.js build && node --test tests/rendered-html.test.mjs",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
     "drizzle-orm": "0.45.2",
-    "next": "16.2.6",
-    "react": "19.2.6",
-    "react-dom": "19.2.6"
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "1.37.1",
@@ -31,15 +31,15 @@
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "6.0.2",
-    "@vitejs/plugin-rsc": "0.5.26",
+    "@vitejs/plugin-rsc": "0.5.41",
     "drizzle-kit": "0.31.10",
     "eslint": "9.39.4",
     "eslint-config-next": "16.2.6",
-    "react-server-dom-webpack": "19.2.6",
+    "react-server-dom-webpack": "19.3.1",
     "tailwindcss": "4.2.1",
     "typescript": "5.9.3",
-    "vinext": "0.0.50",
-    "vite": "8.0.13",
+    "vinext": "1.4.8",
+    "vite": "8.4.2",
     "wrangler": "4.92.0"
   },
   "type": "module"

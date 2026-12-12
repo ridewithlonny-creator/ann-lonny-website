@@ -507,7 +507,7 @@ export const content = {
           {
             title: "How we collect information",
             body:
-              "We collect information you send directly through WhatsApp, LINE, WeChat or Instagram, information entered in a booking form provided after the initial enquiry, and necessary booking information shared with us by the relevant snow school. This website stores only your language preference on your device. As of the date above, it does not use advertising cookies, analytics trackers, user accounts or an online payment system.",
+              "We collect information you send directly through WhatsApp, LINE, WeChat or Instagram, information entered in a booking form provided after the initial enquiry, and necessary booking information shared with us by the relevant snow school. This website saves your language preference on your device. It does not use advertising cookies, user accounts or an online payment system. On our official website, we use Cloudflare Web Analytics to understand page views, traffic sources and loading performance so we can improve the website experience. Cloudflare Web Analytics does not use cookies or device fingerprinting to track individuals over time. We do not use analytics tools to build individual advertising profiles or send students' names, phone numbers, email addresses, message contents or private learning records as custom analytics events.",
           },
           {
             title: "How we use information",
@@ -812,7 +812,7 @@ export const content = {
           {
             title: "資料如何取得",
             body:
-              "我們會取得你透過 WhatsApp、LINE、WeChat 或 Instagram 主動傳送的資訊、初步確認後填入訂課表單的資料，以及相關雪校為安排課程而提供的必要訂課資訊。本網站只會在你的裝置上保存語言偏好；截至上述更新日期，網站不使用廣告 Cookie、網站分析追蹤、會員帳號或線上付款系統。",
+              "我們會取得你透過 WhatsApp、LINE、WeChat 或 Instagram 主動傳送的資訊、初步確認後填入訂課表單的資料，以及相關雪校為安排課程而提供的必要訂課資訊。本網站會在你的裝置上保存語言偏好，不使用廣告 Cookie，也沒有會員帳號或線上付款系統。正式官網使用 Cloudflare Web Analytics 了解網站瀏覽情況、流量來源及載入效能，以改善網站使用體驗。Cloudflare Web Analytics 不使用 Cookie 或裝置指紋持續追蹤個人。我們不使用分析工具建立個人廣告追蹤檔案，也不將學生姓名、電話、Email、聯絡內容或私人學習紀錄作為自訂分析事件。",
           },
           {
             title: "資料使用目的",

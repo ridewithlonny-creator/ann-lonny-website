@@ -4,6 +4,12 @@
 
 初始歷史只根據目前儲存庫、Git 提交紀錄與現有文件整理；未實作的構想、失敗實驗及未影響程式碼的暫時測試不列入。
 
+## [Unreleased]
+
+### Fixed
+
+- 修正中英文隱私聲明，補充 Cloudflare Web Analytics 的用途與範圍，並更新回歸測試及 `PROJECT_SUMMARY.md`。
+
 ## [2026-12-12]
 
 ### Documentation

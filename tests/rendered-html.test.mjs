@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { access, readFile, stat } from "node:fs/promises";
 import test from "node:test";
+import { content } from "../app/content.ts";
 
 const projectRoot = new URL("../", import.meta.url);
 const publicRoot = new URL("../public/", import.meta.url);
@@ -59,6 +60,23 @@ test("Cloudflare production metadata and sitemap use the brand host without prev
   const alias = await render("https://example.workers.dev/sitemap.xml", env);
   assert.equal(alias.status, 404);
   assert.match(alias.headers.get("x-robots-tag"), /noindex/);
+});
+
+test("both privacy notices disclose website analytics without promising anonymous processing", async () => {
+  const zh = content.zh.footer.privacy.sections.find(({ title }) => title === "資料如何取得")?.body ?? "";
+  const en = content.en.footer.privacy.sections.find(({ title }) => title === "How we collect information")?.body ?? "";
+
+  assert.match(zh, /正式官網使用 Cloudflare Web Analytics 了解網站瀏覽情況、流量來源及載入效能/);
+  assert.match(zh, /Cloudflare Web Analytics 不使用 Cookie 或裝置指紋持續追蹤個人/);
+  assert.match(zh, /不使用分析工具建立個人廣告追蹤檔案，也不將學生姓名、電話、Email、聯絡內容或私人學習紀錄作為自訂分析事件/);
+  assert.match(en, /On our official website, we use Cloudflare Web Analytics to understand page views, traffic sources and loading performance/);
+  assert.match(en, /Cloudflare Web Analytics does not use cookies or device fingerprinting to track individuals over time/);
+  assert.match(en, /do not use analytics tools to build individual advertising profiles or send students' names, phone numbers, email addresses, message contents or private learning records as custom analytics events/);
+  assert.doesNotMatch(zh, /網站分析追蹤|完全不處理/);
+  assert.doesNotMatch(en, /analytics trackers|completely anonymous/i);
+
+  const html = await (await render()).text();
+  assert.ok(html.match(/<details class="privacy-notice" id="privacy-notice">[\s\S]*?<\/details>/)?.[0].includes(zh));
 });
 
 test("Japan pricing explains the training behind the lesson value without changing rates", async () => {
@@ -150,7 +168,7 @@ test("server-renders the Ann&Lonny website and launch metadata", async () => {
   assert.match(html, /<details class="privacy-notice" id="privacy-notice">/i);
   assert.match(html, /隱私權聲明/i);
   assert.match(html, /最後更新日期：2026 年 7 月 31 日/i);
-  assert.match(html, /不使用廣告 Cookie、網站分析追蹤/i);
+  assert.match(html, /不使用廣告 Cookie，也沒有會員帳號或線上付款系統/i);
   assert.match(html, /class="section testimonials-section"/i);
   assert.match(html, /兩寶的滑雪初體驗很開心/i);
   assert.match(html, /Thanks very much for the review/i);

@@ -4,6 +4,8 @@
 
 ## 核對基準
 
+- Cloudflare 遷移第二階段：新增官網專用正式 Worker 設定與防止預覽標頭混入的建置檢查；獨立於預覽與 Snow Journey。GitHub main 與原 Vercel 站保留。
+
 - Cloudflare 遷移第一階段（2026 年 12 月 12 日）：以 Vercel 正式提交 `a093074` 為基準，保留既有 vinext 與原生 Next.js 建置；Cloudflare 預覽使用獨立 Worker、靜態資源優先及防索引，未切換正式網域。
 
 - 最後核對日期：2026 年 12 月 8 日。

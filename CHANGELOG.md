@@ -8,6 +8,8 @@
 
 ### Added
 
+- 新增 Cloudflare 官網正式部署設定、正式建置防索引殘留檢查及操作說明。
+
 - 新增獨立 Cloudflare Workers 官網遷移預覽設定，保留現有 vinext 渲染與靜態資源直送，不變更 Vercel 或正式網域。
 - 加入預覽防索引及未來 Cloudflare 正式站的 sitemap、robots 與 SEO 測試，並更新專案摘要。
 

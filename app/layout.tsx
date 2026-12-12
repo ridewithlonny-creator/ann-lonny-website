@@ -8,8 +8,10 @@ export async function generateMetadata(): Promise<Metadata> {
   const forwardedProtocol = requestHeaders.get("x-forwarded-proto");
   const protocol = forwardedProtocol ?? (host.startsWith("localhost") ? "http" : "https");
   const baseUrl = `${protocol}://${host}`;
+  const primaryUrl = baseUrl === "https://annlonny.com" ? `${baseUrl}/` : baseUrl;
 
   return {
+    ...(baseUrl === "https://annlonny.com" ? { metadataBase: new URL(primaryUrl) } : {}),
     title: "Ann&Lonny｜專屬雙板與單板課程",
     description:
       "由 Ann 與 Lonny 提供個人化雙板與單板課程，根據你的程度、目標與信心安排安全、專業且有趣的雪上學習體驗。",
@@ -24,11 +26,11 @@ export async function generateMetadata(): Promise<Metadata> {
       icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
     },
     alternates: {
-      canonical: baseUrl,
+      canonical: primaryUrl,
     },
     openGraph: {
       type: "website",
-      url: baseUrl,
+      url: primaryUrl,
       siteName: "Ann&Lonny",
       title: "Ann&Lonny｜專屬雙板與單板課程",
       description:

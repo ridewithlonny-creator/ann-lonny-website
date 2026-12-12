@@ -186,6 +186,13 @@ git push -u origin main
 
 使用 HTTPS 第一次推送時，Windows Credential Manager 或瀏覽器可能要求登入 GitHub；請由你本人完成登入並批准 Git 權限。
 
+## Cloudflare Workers 正式部署
+
+- 使用經驗收的 Git 提交與鎖定依賴，執行 `pnpm run build:cloudflare-production`。此指令禁止預覽標頭進入正式產物，並將 vinext 的長效快取限於帶有版本雜湊的 JS／CSS，不包含照片或 QR Code。
+- 先以 `pnpm exec wrangler deploy --config wrangler.website-production.jsonc --dry-run` 核對設定與產物。**移除 `--dry-run` 會上傳正式 Worker，並套用根網域及 www 的 Custom Domains**；只在確認正確帳戶、網域與發布授權後執行。不要將此設定用於預覽。
+- Cloudflare Redirect Rules 單獨管理：精確限定 `www.annlonny.com`，以及使用 HTTP 的 `annlonny.com`；導向 `https://annlonny.com`，保留路徑與查詢字串。不更動 Journey 子網域或整區 SSL 設定。
+- 確認正式首頁與靜態資產可索引，canonical 與 sitemap 使用品牌主網址。不把 Preview Worker 當作正式回退版本。保留原 Vercel 正式部署與備份 Tag；GitHub main 的合併須等 Vercel 自動部署策略另行確認。
+
 ## 從 GitHub 匯入 Vercel
 
 ### Cloudflare 遷移預覽（不替代 Vercel）

@@ -48,7 +48,7 @@ test("Cloudflare production metadata and sitemap use the brand host without prev
   assert.equal(homepage.status, 200);
   assert.equal(homepage.headers.get("x-robots-tag"), null);
   const html = await homepage.text();
-  assert.match(html, /<link rel="canonical" href="https:\/\/annlonny\.com\/?"/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/annlonny\.com\/"/);
   assert.match(html, /https:\/\/annlonny\.com\/og\.png/);
   const sitemap = await render("https://annlonny.com/sitemap.xml", env);
   assert.equal(sitemap.status, 200);

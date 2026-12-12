@@ -2,11 +2,15 @@ import assert from "node:assert/strict";
 import { access, readFile, stat } from "node:fs/promises";
 import test from "node:test";
 import { content } from "../app/content.ts";
+import { registerPrerenderCloudflareLoader } from "../node_modules/vinext/dist/build/prerender-cloudflare-loader.js";
+
+// Use vinext's own Node adapter for the Worker-only tracing import.
+registerPrerenderCloudflareLoader();
 
 const projectRoot = new URL("../", import.meta.url);
 const publicRoot = new URL("../public/", import.meta.url);
 
-async function render(url = "http://localhost/", env = {}) {
+async function render(url = "http://localhost/", env = {}, init = {}) {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
   workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
   const { default: worker } = await import(workerUrl.href);
@@ -14,6 +18,7 @@ async function render(url = "http://localhost/", env = {}) {
   return worker.fetch(
     new Request(url, {
       headers: { accept: "text/html" },
+      ...init,
     }),
     {
       ASSETS: {
@@ -27,6 +32,25 @@ async function render(url = "http://localhost/", env = {}) {
     },
   );
 }
+
+test("website rejects non-read methods before SSR and protects HTML without restricting scripts", async () => {
+  for (const [origin, mode] of [["https://annlonny-website-migration-preview.ridewithlonny.workers.dev", "preview"], ["https://annlonny.com", "production"]]) {
+    const runtime = { ANNLONNY_WEBSITE_MODE: mode };
+    const page = await render(origin, runtime);
+    assert.equal(page.status, 200);
+    assert.match(page.headers.get("content-security-policy"), /frame-ancestors 'none'/);
+    assert.equal(page.headers.get("x-content-type-options"), "nosniff");
+    assert.equal(page.headers.get("referrer-policy"), "strict-origin-when-cross-origin");
+    assert.match(page.headers.get("permissions-policy"), /microphone=\(\)/);
+    await page.body?.cancel();
+    for (const method of ["POST", "PUT", "DELETE"]) {
+      const blocked = await render(origin + "/", runtime, { method });
+      assert.equal(blocked.status, 405);
+      assert.equal(blocked.headers.get("allow"), "GET, HEAD");
+      assert.equal(await blocked.text(), "");
+    }
+  }
+});
 
 test("Cloudflare preview is noindex and does not expose an indexable sitemap or mask 404s", async () => {
   const origin = "https://annlonny-website-migration-preview.example.workers.dev";
@@ -49,7 +73,11 @@ test("Cloudflare production metadata and sitemap use the brand host without prev
   assert.equal(homepage.status, 200);
   assert.equal(homepage.headers.get("x-robots-tag"), null);
   const html = await homepage.text();
-  assert.match(html, /<link rel="canonical" href="https:\/\/annlonny\.com\/"/);
+  // vinext normalises an origin-only URL by omitting the trailing slash.
+  for (const tag of [/<link rel="canonical" href="([^"]+)"/, /<meta property="og:url" content="([^"]+)"/]) {
+    assert.equal(new URL(html.match(tag)?.[1]).href, "https://annlonny.com/");
+  }
+  assert.doesNotMatch(html, /noindex|\/api\/marketing-event/i);
   assert.match(html, /https:\/\/annlonny\.com\/og\.png/);
   const sitemap = await render("https://annlonny.com/sitemap.xml", env);
   assert.equal(sitemap.status, 200);
@@ -130,7 +158,7 @@ test("server-renders the Ann&Lonny website and launch metadata", async () => {
   assert.match(html, /<meta property="og:image:width" content="1200"/i);
   assert.match(html, /<meta property="og:image:height" content="630"/i);
   assert.match(html, /<meta name="twitter:card" content="summary_large_image"/i);
-  assert.match(html, /<link rel="icon" href="\/favicon\.svg" type="image\/svg\+xml"/i);
+  assert.match(html, /<link\b[^>]*\brel="icon" href="\/favicon\.svg" type="image\/svg\+xml"/i);
   assert.match(html, /<main id="main-content">/i);
   assert.match(html, /<div class="language-switcher" aria-label="選擇語言">/i);
   assert.match(html, /aria-pressed="true">繁中<\/button>/i);

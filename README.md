@@ -188,11 +188,11 @@ git push -u origin main
 
 ## Cloudflare Workers 正式部署
 
-- 使用經驗收的 Git 提交與鎖定依賴，執行 `pnpm run build:cloudflare-production`。此指令禁止預覽標頭進入正式產物，並將 vinext 的長效快取限於帶有版本雜湊的 JS／CSS，不包含照片或 QR Code。
+- 使用經驗收的 Git 提交與鎖定依賴，執行 `pnpm run build:cloudflare-production`。此指令禁止預覽標頭進入正式產物，只允許 vinext 產生的 `/_next/static/*` 長效快取規則，不包含照片或 QR Code。
 - 先以 `pnpm exec wrangler deploy --config wrangler.website-production.jsonc --dry-run` 核對設定與產物。**移除 `--dry-run` 會上傳正式 Worker，並套用根網域及 www 的 Custom Domains**；只在確認正確帳戶、網域與發布授權後執行。不要將此設定用於預覽。
 - Cloudflare Redirect Rules 單獨管理：精確限定 `www.annlonny.com`，以及使用 HTTP 的 `annlonny.com`；導向 `https://annlonny.com`，保留路徑與查詢字串。不更動 Journey 子網域或整區 SSL 設定。
 - 確認正式首頁與靜態資產可索引，canonical 與 sitemap 使用品牌主網址。發布後記錄 `git rev-parse HEAD`、Worker Version ID 與驗證結果。
-- 回退時，只能選已驗收的 Production Worker 版本；若無可用版本，從 `backup-cloudflare-production-2026-12-12` 另開乾淨的工作目錄，用正式設定重建。不要用帶有 `noindex` 的 Preview 當正式版本。原 Vercel 站及 `backup-vercel-before-cloudflare-production-2026-12-12` 暫時保留。
+- 回退時，優先選擇已驗收且含安全修補的 Production Worker 版本；也可用 `backup-cloudflare-security-8c-2026-12-12` 的精確提交在乾淨工作目錄重建正式版。舊 Worker `1eeacd42-df2c-46bf-ae5e-531d6b3461ae` 含已知安全風險，只供故障時緊急短期回退。勿以帶有 `noindex` 的 Preview 當正式版。
 
 ## Cloudflare 測試站
 
@@ -200,9 +200,9 @@ git push -u origin main
 - 驗證無正式 routes 後，以同一設定檔執行部署（移除 `--dry-run`）。測試 Worker 為 `annlonny-website-migration-preview`，只使用 `workers.dev`；不連接 Git 自動部署、不設定品牌網域、不需要 Secrets 或資料庫。
 - 驗收首頁與靜態資產的 `X-Robots-Tag: noindex, nofollow`、預覽 sitemap 404 與不存在頁面的 404。不得將測試設定檔用於正式網域。
 
-## Vercel 舊站備援（不作為日常發布流程）
+## Vercel 非公開歷史部署
 
-保留 <https://ann-lonny-website.vercel.app/>。以下是必要時復原 Vercel 的歷史設定；不要在日常開發重新連接、匯入或部署此站。若要重新連接，須另外取得授權並先確認觸發行為。
+保留 <https://ann-lonny-website.vercel.app/> 的歷史部署，Git 已解除連接，All Deployments 已限制公開存取。這不是公開備援或正式主機，也不轉址至品牌網域。以下僅保留歷史設定；如需恢復，必須另行授權並先處理安全修補及部署觸發。
 
 ### 1. 登入並授權 GitHub
 
@@ -242,7 +242,7 @@ git push -u origin main
 
 ## 未來更新網站
 
-1. Vercel Git 隔離及 `main` 同步暫緩；目前從 GitHub `codex/cloudflare-production` 另開開發分支。此分支的推送仍可能觸發 Vercel Preview，不會更新舊站正式部署。正式 Cloudflare Worker 不連接 Git。
+1. 從 GitHub `main` 另開開發分支；`main` 只保存已驗收的穩定程式及交接紀錄。Vercel 已解除 Git 連接；Cloudflare 的 Preview 與 Production 均採人工部署，不因推送自動上線。
 2. 完成修改後依範圍執行 `pnpm run lint`、`pnpm run typecheck`、`pnpm run test`。使用測試設定發布至獨立 Preview Worker，核對防索引並請使用者驗收。
 3. 隔離完成前，不推送或合併至 `main`；已驗收的修改以 Cloudflare 開發分支管理。合併不等於上線；取得使用者正式部署授權後，才使用上方正式建置與 Wrangler 設定發布。
 4. 上線後快查首頁、HTTPS、www 轉址、SEO、聯絡入口與 Worker 版本，並記錄來源 Commit。官網與 Snow Journey 使用獨立 Repository、Worker、部署及資料，不得互相改動。

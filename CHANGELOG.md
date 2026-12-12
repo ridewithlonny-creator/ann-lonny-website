@@ -6,6 +6,12 @@
 
 ## [Unreleased]
 
+## [2026-12-13]
+
+### Documentation
+
+- 記錄 Vercel 非公開歷史部署、Cloudflare 人工發布與安全回退流程，更新驗收及搜尋收錄狀態。
+
 ### 2026-12-12 — Security
 
 - 同步修補 React／RSC、Next、vinext、Vite、RSC 外掛與 Windows 建置相依，調整型別產生、快取標頭檢查及 SSR 測試，更新專案摘要。

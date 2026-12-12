@@ -5,19 +5,20 @@ import test from "node:test";
 const projectRoot = new URL("../", import.meta.url);
 const publicRoot = new URL("../public/", import.meta.url);
 
-async function render() {
+async function render(url = "http://localhost/", env = {}) {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
   workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
   const { default: worker } = await import(workerUrl.href);
 
   return worker.fetch(
-    new Request("http://localhost/", {
+    new Request(url, {
       headers: { accept: "text/html" },
     }),
     {
       ASSETS: {
         fetch: async () => new Response("Not found", { status: 404 }),
       },
+      ...env,
     },
     {
       waitUntil() {},
@@ -25,6 +26,40 @@ async function render() {
     },
   );
 }
+
+test("Cloudflare preview is noindex and does not expose an indexable sitemap or mask 404s", async () => {
+  const origin = "https://annlonny-website-migration-preview.example.workers.dev";
+  const env = { ANNLONNY_WEBSITE_MODE: "preview" };
+  for (const [path, status] of [["/", 200], ["/robots.txt", 200], ["/sitemap.xml", 404], ["/no-such-page", 404], ["/_vinext/image", 404]]) {
+    const response = await render(origin + path, env);
+    assert.equal(response.status, status, path);
+    assert.equal(response.headers.get("x-robots-tag"), "noindex, nofollow", path);
+    if (path === "/") {
+      assert.ok((await response.text()).includes(`href="${origin}"`));
+    } else {
+      await response.body?.cancel();
+    }
+  }
+});
+
+test("Cloudflare production metadata and sitemap use the brand host without preview noindex", async () => {
+  const env = { ANNLONNY_WEBSITE_MODE: "production" };
+  const homepage = await render("https://annlonny.com/", env);
+  assert.equal(homepage.status, 200);
+  assert.equal(homepage.headers.get("x-robots-tag"), null);
+  const html = await homepage.text();
+  assert.match(html, /<link rel="canonical" href="https:\/\/annlonny\.com\/?"/);
+  assert.match(html, /https:\/\/annlonny\.com\/og\.png/);
+  const sitemap = await render("https://annlonny.com/sitemap.xml", env);
+  assert.equal(sitemap.status, 200);
+  assert.match(await sitemap.text(), /<loc>https:\/\/annlonny\.com\/<\/loc>/);
+  const robots = await render("https://annlonny.com/robots.txt", env);
+  assert.equal(robots.status, 200);
+  assert.match(await robots.text(), /Sitemap: https:\/\/annlonny\.com\/sitemap\.xml/);
+  const alias = await render("https://example.workers.dev/sitemap.xml", env);
+  assert.equal(alias.status, 404);
+  assert.match(alias.headers.get("x-robots-tag"), /noindex/);
+});
 
 test("Japan pricing explains the training behind the lesson value without changing rates", async () => {
   const html = await (await render()).text();

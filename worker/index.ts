@@ -5,7 +5,8 @@ import handler from "vinext/server/app-router-entry";
 interface Env {
   ASSETS: Fetcher;
   DB: D1Database;
-  IMAGES: {
+  ANNLONNY_WEBSITE_MODE?: "preview" | "production";
+  IMAGES?: {
     input(stream: ReadableStream): {
       transform(options: Record<string, unknown>): {
         output(options: { format: string; quality: number }): Promise<{ response(): Response }>;
@@ -28,19 +29,47 @@ interface ExecutionContext {
 const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
+    const mode = env.ANNLONNY_WEBSITE_MODE;
+    const noIndex = mode === "preview" || (mode === "production" && url.origin !== "https://annlonny.com");
+    const seoHeaders = new Headers();
+    if (noIndex) seoHeaders.set("X-Robots-Tag", "noindex, nofollow");
+
+    if (mode && (url.pathname === "/robots.txt" || url.pathname === "/sitemap.xml")) {
+      const origin = mode === "production" ? "https://annlonny.com" : url.origin;
+      if (url.pathname === "/robots.txt") {
+        // Leave the preview crawlable so crawlers can observe the noindex header.
+        seoHeaders.set("Content-Type", "text/plain; charset=utf-8");
+        return new Response(`User-agent: *\nAllow: /\n${mode === "production" && !noIndex ? `Sitemap: ${origin}/sitemap.xml\n` : ""}`, { headers: seoHeaders });
+      }
+      seoHeaders.set("Content-Type", "application/xml; charset=utf-8");
+      if (noIndex || mode !== "production") return new Response(null, { status: 404, headers: seoHeaders });
+      return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${origin}/</loc></url></urlset>\n`, { headers: seoHeaders });
+    }
 
     if (url.pathname === "/_vinext/image") {
+      const images = env.IMAGES;
+      if (!images) return new Response("Not Found", { status: 404, headers: seoHeaders });
       const allowedWidths = [...DEFAULT_DEVICE_SIZES, ...DEFAULT_IMAGE_SIZES];
       return handleImageOptimization(request, {
         fetchAsset: (path) => env.ASSETS.fetch(new Request(new URL(path, request.url))),
         transformImage: async (body, { width, format, quality }) => {
-          const result = await env.IMAGES.input(body).transform(width > 0 ? { width } : {}).output({ format, quality });
+          const result = await images.input(body).transform(width > 0 ? { width } : {}).output({ format, quality });
           return result.response();
         },
       }, allowedWidths);
     }
 
-    return handler.fetch(request, env, ctx);
+    // Use the actual Worker URL, not user-supplied forwarded headers, for metadata.
+    const headers = new Headers(request.headers);
+    if (mode) {
+      headers.set("host", url.host);
+      headers.set("x-forwarded-proto", url.protocol.slice(0, -1));
+    }
+    const response = await handler.fetch(mode ? new Request(request, { headers }) : request, env, ctx);
+    if (!noIndex) return response;
+    const previewResponse = new Response(response.body, response);
+    previewResponse.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return previewResponse;
   },
 };
 

@@ -188,6 +188,12 @@ git push -u origin main
 
 ## 從 GitHub 匯入 Vercel
 
+### Cloudflare 遷移預覽（不替代 Vercel）
+
+- 確認目前帳戶、指定 Worker 名稱與 Free 額度後，執行 `pnpm run build:cloudflare-preview`；使用已安裝版本的 `pnpm exec wrangler deploy --config wrangler.website-preview.jsonc --dry-run` 檢查目標和綁定。
+- 驗證無正式 routes 後，以同一設定檔執行部署（移除 `--dry-run`）。只使用 `workers.dev`；不連接 Git 自動部署、不設定品牌網域、不需要 Secrets 或資料庫。
+- 驗收首頁與靜態資產的 `X-Robots-Tag: noindex, nofollow`、預覽 sitemap 404 與不存在頁面的 404。此設定檔不可直接拿去綁正式網域；正式版使用獨立設定、乾淨的普通建置（不執行預覽標頭腳本）及 `ANNLONNY_WEBSITE_MODE=production`。
+
 ### 1. 登入並授權 GitHub
 
 1. 登入 [Vercel](https://vercel.com/)。

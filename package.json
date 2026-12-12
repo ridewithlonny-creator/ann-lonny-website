@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "node node_modules/vinext/dist/cli.js dev",
     "build": "node node_modules/vinext/dist/cli.js build",
+    "build:cloudflare-preview": "pnpm run build && node scripts/prepare-cloudflare-preview.mjs",
     "build:vercel": "tsc --noEmit && next build",
     "start": "node node_modules/vinext/dist/cli.js start",
     "test": "node node_modules/vinext/dist/cli.js build && node --test tests/rendered-html.test.mjs",

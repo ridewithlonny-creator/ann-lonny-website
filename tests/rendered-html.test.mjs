@@ -88,19 +88,67 @@ test("Cloudflare production metadata and sitemap use the brand host without prev
   assert.deepEqual(JSON.parse(jsonLd[0][1]), {
     "@context": "https://schema.org",
     "@type": "Organization",
+    "@id": "https://annlonny.com/#organization",
     name: "Ann&Lonny",
     url: "https://annlonny.com/",
     sameAs: ["https://www.instagram.com/alcouplelife/"],
   });
   const sitemap = await render("https://annlonny.com/sitemap.xml", env);
   assert.equal(sitemap.status, 200);
-  assert.match(await sitemap.text(), /<loc>https:\/\/annlonny\.com\/<\/loc>/);
+  assert.deepEqual([...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]), [
+    "https://annlonny.com/",
+    "https://annlonny.com/en/",
+  ]);
   const robots = await render("https://annlonny.com/robots.txt", env);
   assert.equal(robots.status, 200);
   assert.match(await robots.text(), /Sitemap: https:\/\/annlonny\.com\/sitemap\.xml/);
   const alias = await render("https://example.workers.dev/sitemap.xml", env);
   assert.equal(alias.status, 404);
   assert.match(alias.headers.get("x-robots-tag"), /noindex/);
+});
+
+test("localized SSR head and canonical, regional query state, and preview isolation", async () => {
+  const origin = "https://annlonny.com";
+  const preview = "https://annlonny-website-migration-preview.example.workers.dev";
+  const redirect = await render(origin + "/en?utm_source=instagram&pricing=australia", { ANNLONNY_WEBSITE_MODE: "production" });
+  assert.equal(redirect.status, 308);
+  assert.equal(redirect.headers.get("location"), "/en/?utm_source=instagram&pricing=australia");
+  for (const [host, path, locale, mode] of [
+    [origin, "/", "zh-Hant", "production"],
+    [origin, "/en/", "en", "production"],
+    [preview, "/en/", "en", "preview"],
+  ]) {
+    const response = await render(host + path + "?pricing=australia&booking=australia",
+      { ANNLONNY_WEBSITE_MODE: mode }, { headers: { accept: "text/html", "user-agent": "Mozilla/5.0" } });
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("x-robots-tag"), mode === "preview" ? "noindex, nofollow" : null);
+    assert.match(response.headers.get("content-security-policy"), /frame-ancestors 'none'/);
+    const html = await response.text();
+    assert.ok(html.includes('<html lang="' + locale + '">'));
+    const head = html.match(/<head>([\s\S]*?)<\/head>/)?.[1] ?? "";
+    assert.equal(new URL(head.match(/<link rel="canonical" href="([^"]+)"/)?.[1]).href, host + path);
+    if (locale === "en") {
+      assert.match(head, /<title>Private Ski &amp; Snowboard Lessons in Niseko/);
+      assert.match(head, /Personalised ski and snowboard lessons in Hokkaido/);
+      assert.match(head, /property="og:locale" content="en_AU"/);
+      assert.match(html, /<h1>[A-Za-z][^<]+<\/h1>/);
+      assert.match(html, /Australia · Perisher lesson prices/);
+      assert.match(html, /aria-pressed="true">Australia · Perisher<\/button>/);
+      assert.match(html, /id="booking-australia"/);
+    }
+    const schema = [...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([^<]*)<\/script>/gi)];
+    if (mode === "preview") {
+      assert.equal(schema.length, 0);
+      assert.doesNotMatch(head, /hreflang=|annlonny\.com/i);
+    } else {
+      assert.equal(schema.length, 1);
+      assert.equal(JSON.parse(schema[0][1])["@id"], origin + "/#organization");
+      for (const [lang, url] of [["zh-Hant", origin + "/"], ["en", origin + "/en/"], ["x-default", origin + "/"]]) {
+        const link = [...head.matchAll(/<link\b[^>]*>/g)].find(([tag]) => tag.toLowerCase().includes('hreflang="' + lang.toLowerCase() + '"'));
+        assert.equal(new URL(link?.[0].match(/\bhref="([^"]+)"/)?.[1]).href, url);
+      }
+    }
+  }
 });
 
 test("both privacy notices disclose website analytics without promising anonymous processing", async () => {
@@ -181,8 +229,8 @@ test("server-renders the Ann&Lonny website and launch metadata", async () => {
   assert.match(html, /<link\b[^>]*\brel="icon" href="\/favicon\.svg" type="image\/svg\+xml"/i);
   assert.match(html, /<main id="main-content">/i);
   assert.match(html, /<div class="language-switcher" aria-label="選擇語言">/i);
-  assert.match(html, /aria-pressed="true">繁中<\/button>/i);
-  assert.match(html, /aria-pressed="false">EN<\/button>/i);
+  assert.match(html, /href="\/" hrefLang="zh-Hant"[^>]*aria-current="page">繁中<\/a>/i);
+  assert.match(html, /href="\/en\/" hrefLang="en"[^>]*>EN<\/a>/i);
   assert.match(html, /我們都持有 APSI 單板三級資格/i);
   assert.match(html, /也都持有 APSI 單板三級與雙板二級資格/);
   assert.match(html, /把動作、技術與背後理論解釋得更清楚/i);
@@ -350,7 +398,7 @@ test("Hokkaido, Hanazono FAQ, group limits and shared Instagram render correctly
 test("published testimonials contain no placeholder source", async () => {
   const [contentSource, pageSource, stylesheet] = await Promise.all([
     readFile(new URL("app/content.ts", projectRoot), "utf8"),
-    readFile(new URL("app/page.tsx", projectRoot), "utf8"),
+    readFile(new URL("app/home.tsx", projectRoot), "utf8"),
     readFile(new URL("app/globals.css", projectRoot), "utf8"),
   ]);
 
@@ -364,8 +412,8 @@ test("all local website assets referenced by the app are present", async () => {
   const sourceFiles = [
     "app/content.ts",
     "app/globals.css",
-    "app/layout.tsx",
-    "app/page.tsx",
+    "app/site-document.tsx",
+    "app/home.tsx",
   ];
   const references = new Set();
 

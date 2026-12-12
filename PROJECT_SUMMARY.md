@@ -4,6 +4,8 @@
 
 ## 核對基準
 
+- Phase 10C（Preview 候選）：中文 `/`、英文 `/en/` 使用同一頁面元件，依網址 SSR；`/en` 由 Worker 轉至 `/en/` 並保留查詢參數。地區選擇以 `pricing=australia`／`booking=australia` 保留，移除語言偏好 localStorage。正式模式的 canonical、hreflang、Sitemap 與品牌標記已涵蓋兩語；不變更正式部署。vinext 1.4.8 的預先渲染／Static Assets 方案暫不啟用，仍須處理查詢參數、RSC、安全標頭與正式／Preview 產物隔離。
+
 - 2026-12-13 00:34:44（JST）：Phase 10B 正式發布。來源為 `codex/seo-pricing-discoverability` 的 `4e71d5dd2dacce2771c1b3dfbf69686035a5d4d3`，Worker Version `f44b5042-e884-4f74-b88c-514303048bae`，備份 Tag `backup-cloudflare-seo-10b-2026-12-13` 指向實際部署提交。候選版自動化 15／15、人工驗收 8／8，發布前重點測試 3／3。正式首頁更新搜尋標題、描述、雙語價目表與 Organization JSON-LD；社群分享、價格、訂課、單一網址及 Web Analytics 維持。Search Console 即時測試抓到新標題，已提出一次重新檢索要求。Phase 8C Worker `7f3b145d-c62c-4a3b-9847-516809e9e788` 保留為安全回退基準。
 
 - 2026-12-13：使用者確認 Phase 5 11／11、Phase 8B 14／14、Phase 8C 10／10 通過，並解除 Vercel Git 連接、啟用 All Deployments 保護。Vercel 舊站只保留非公開歷史部署；Cloudflare 是唯一正式官網平台。未獲發布授權的 Phase 7 Analytics 保留獨立開發分支。GitHub `main` 的目標是已驗收正式程式與發布文件，不觸發自動部署。Search Console 已確認首頁收錄，Sitemap 成功讀取；暫不修改 SEO 架構。

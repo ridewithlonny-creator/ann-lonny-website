@@ -1,7 +1,8 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element -- Local WebP assets are already responsive and avoid the unavailable preview image service. */
-import { useEffect, useMemo, useState } from "react";
+/* eslint-disable @next/next/no-html-link-for-pages -- Locale links replace the root document so its lang and metadata match the destination. */
+import { type MouseEvent, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import {
   Locale,
@@ -74,29 +75,15 @@ function buildContactHref(
   return value;
 }
 
-export default function Home() {
-  const [locale, setLocale] = useState<Locale>(siteConfig.defaultLocale);
+type Region = "japan" | "australia";
+export default function Home({ locale, initialBooking, initialPricing }: { locale: Locale; initialBooking: Region; initialPricing: Region }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [bookingRegion, setBookingRegion] = useState<"japan" | "australia">("japan");
-  const [pricingRegion, setPricingRegion] = useState<"japan" | "australia">("japan");
+  const [bookingRegion, setBookingRegion] = useState(initialBooking);
+  const [pricingRegion, setPricingRegion] = useState(initialPricing);
   const [copyResult, setCopyResult] = useState<{ locale: Locale; status: "copying" | "copied" | "failed" } | null>(null);
   const copyStatus = copyResult?.locale === locale ? copyResult.status : null;
   const t = content[locale];
   const activeBooking = t.booking.regions[bookingRegion];
-
-  useEffect(() => {
-    const storedLocale = window.localStorage.getItem("site-locale") as Locale | null;
-    if (storedLocale === "en" || storedLocale === "zh") {
-      // Restore the saved preference after hydration to avoid a server/client text mismatch.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setLocale(storedLocale);
-    }
-  }, []);
-
-  useEffect(() => {
-    document.documentElement.lang = locale === "zh" ? "zh-Hant" : "en";
-    window.localStorage.setItem("site-locale", locale);
-  }, [locale]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -129,10 +116,28 @@ export default function Home() {
     [t],
   );
 
-  const changeLocale = (nextLocale: Locale) => {
-    setLocale(nextLocale);
-    setMenuOpen(false);
-    setCopyResult(null);
+  const setRegion = (key: "booking" | "pricing", region: Region) => {
+    const url = new URL(window.location.href);
+    if (region === "australia") url.searchParams.set(key, "australia");
+    else url.searchParams.delete(key);
+    window.history.replaceState(window.history.state, "", url);
+    if (key === "booking") setBookingRegion(region);
+    else setPricingRegion(region);
+  };
+
+  const changeLocale = (event: MouseEvent<HTMLAnchorElement>, nextLocale: Locale) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    event.preventDefault();
+    if (locale === nextLocale) return;
+    const current = new URL(window.location.href);
+    const target = new URL(event.currentTarget.href);
+    target.search = current.search;
+    const section = document.getElementById("main-content");
+    const currentAnchor = current.hash.slice(1);
+    const active = Array.from(section?.querySelectorAll(":scope > section[id]") ?? [])
+      .reverse().find((item) => item.getBoundingClientRect().top < 145);
+    target.hash = document.getElementById(currentAnchor) ? current.hash : active?.id ?? "";
+    window.location.assign(target.href);
   };
 
   const copyEnquiryTemplate = async () => {
@@ -172,22 +177,24 @@ export default function Home() {
           </nav>
 
           <div className="language-switcher" aria-label={t.nav.language}>
-            <button
-              type="button"
+            <a
+              href="/"
+              hrefLang="zh-Hant"
               className={locale === "zh" ? "is-active" : ""}
-              aria-pressed={locale === "zh"}
-              onClick={() => changeLocale("zh")}
+              aria-current={locale === "zh" ? "page" : undefined}
+              onClick={(event) => changeLocale(event, "zh")}
             >
               繁中
-            </button>
-            <button
-              type="button"
+            </a>
+            <a
+              href="/en/"
+              hrefLang="en"
               className={locale === "en" ? "is-active" : ""}
-              aria-pressed={locale === "en"}
-              onClick={() => changeLocale("en")}
+              aria-current={locale === "en" ? "page" : undefined}
+              onClick={(event) => changeLocale(event, "en")}
             >
               EN
-            </button>
+            </a>
           </div>
 
           <button
@@ -398,7 +405,7 @@ export default function Home() {
                 type="button"
                 className={bookingRegion === region ? "is-active" : ""}
                 aria-pressed={bookingRegion === region}
-                onClick={() => setBookingRegion(region)}
+                onClick={() => setRegion("booking", region)}
               >
                 {t.booking.regions[region].label}
               </button>
@@ -445,7 +452,7 @@ export default function Home() {
                 className={pricingRegion === region ? "is-active" : ""}
                 aria-pressed={pricingRegion === region}
                 aria-controls="pricing-region-panel"
-                onClick={() => setPricingRegion(region)}
+                onClick={() => setRegion("pricing", region)}
               >
                 {t.pricing.regions[region]}
               </button>

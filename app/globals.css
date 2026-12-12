@@ -280,7 +280,10 @@ section[id] {
   background: rgba(255, 255, 255, 0.05);
 }
 
-.language-switcher button {
+.language-switcher a {
+  display: grid;
+  place-items: center;
+  text-decoration: none;
   min-width: 40px;
   min-height: 38px;
   padding: 4px 8px;
@@ -295,11 +298,11 @@ section[id] {
     color 160ms ease;
 }
 
-.language-switcher button:hover {
+.language-switcher a:hover {
   color: var(--white);
 }
 
-.language-switcher button.is-active {
+.language-switcher a.is-active {
   background: var(--white);
   color: var(--navy);
   font-weight: 760;
@@ -1583,7 +1586,7 @@ a.contact-button:active {
     margin-left: 18px;
   }
 
-  .language-switcher button {
+  .language-switcher a {
     min-width: 40px;
   }
 

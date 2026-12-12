@@ -40,6 +40,12 @@ const worker = {
       return new Response(null, { status: 405, headers: seoHeaders });
     }
 
+    if (url.pathname === "/en") {
+      url.pathname = "/en/";
+      seoHeaders.set("Location", url.pathname + url.search);
+      return new Response(null, { status: 308, headers: seoHeaders });
+    }
+
     if (mode && (url.pathname === "/robots.txt" || url.pathname === "/sitemap.xml")) {
       const origin = mode === "production" ? "https://annlonny.com" : url.origin;
       if (url.pathname === "/robots.txt") {
@@ -49,7 +55,7 @@ const worker = {
       }
       seoHeaders.set("Content-Type", "application/xml; charset=utf-8");
       if (noIndex || mode !== "production") return new Response(null, { status: 404, headers: seoHeaders });
-      return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${origin}/</loc></url></urlset>\n`, { headers: seoHeaders });
+      return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${origin}/</loc></url><url><loc>${origin}/en/</loc></url></urlset>\n`, { headers: seoHeaders });
     }
 
     if (url.pathname === "/_vinext/image") {

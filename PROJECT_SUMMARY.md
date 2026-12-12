@@ -4,6 +4,8 @@
 
 ## 核對基準
 
+- Phase 8：官網 Workers 模式只讓事件端點處理 POST，其餘請求只接受 GET／HEAD；HTML 回應限制嵌入、物件、基底網址與不使用的裝置權限。正式站仍未部署此修正。需另行核對 React Server Components 相依版本更新。
+
 - SEO 與分析（2026 年 12 月 12 日）：Search Console 網域資源已以根網域 TXT 驗證；Sitemap 已提交，首頁通過即時檢查並已要求索引，但尚未收錄。Cloudflare Web Analytics 原已啟用，自動注入單一 beacon；未增加追蹤工具或重部署。
 - 暫以 `codex/cloudflare-production`（`4e3418f`）為開發基準；Vercel Git 隔離與 `main` 同步暫緩，禁止推送 `main`。Web Analytics Free 不提供自動注入的篩選規則；未來啟用其他子網域前，須另外驗證主機隔離。
 - Phase 5 開發分支已修正中英文隱私聲明，說明正式官網的 Cloudflare Web Analytics 用途與範圍；正式站仍保留舊版聲明，待驗收及正式部署授權。此次不變更 Analytics 設定。

@@ -37,6 +37,13 @@ const worker = {
     const noIndex = mode === "preview" || (mode === "production" && url.origin !== "https://annlonny.com");
     const seoHeaders = new Headers();
     if (noIndex) seoHeaders.set("X-Robots-Tag", "noindex, nofollow");
+    // This site has no Server Actions or form submissions. The event route
+    // above is the sole POST consumer; never pass other bodies to the renderer.
+    if (mode && request.method !== "GET" && request.method !== "HEAD") {
+      seoHeaders.set("Allow", "GET, HEAD");
+      seoHeaders.set("Cache-Control", "no-store");
+      return new Response(null, { status: 405, headers: seoHeaders });
+    }
 
     if (mode && (url.pathname === "/robots.txt" || url.pathname === "/sitemap.xml")) {
       const origin = mode === "production" ? "https://annlonny.com" : url.origin;
@@ -70,10 +77,16 @@ const worker = {
       headers.set("x-forwarded-proto", url.protocol.slice(0, -1));
     }
     const response = await handler.fetch(mode ? new Request(request, { headers }) : request, env, ctx);
-    if (!noIndex) return response;
-    const previewResponse = new Response(response.body, response);
-    previewResponse.headers.set("X-Robots-Tag", "noindex, nofollow");
-    return previewResponse;
+    if (!mode) return response;
+    const result = new Response(response.body, response);
+    if (noIndex) result.headers.set("X-Robots-Tag", "noindex, nofollow");
+    if (result.headers.get("Content-Type")?.startsWith("text/html")) {
+      result.headers.append("Content-Security-Policy", "frame-ancestors 'none'; base-uri 'self'; object-src 'none'");
+      result.headers.set("X-Content-Type-Options", "nosniff");
+      result.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+      result.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+    }
+    return result;
   },
 };
 

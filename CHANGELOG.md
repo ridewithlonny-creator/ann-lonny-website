@@ -6,6 +6,10 @@
 
 ## [Unreleased]
 
+### Security
+
+- 限制官網渲染器接受的 HTTP 方法，補充 HTML 安全標頭、測試與專案摘要。
+
 ### Added
 
 - 新增僅限官網 Preview 的隱私優先行銷事件、雙語告知、可重用查詢與回歸測試，並更新 `PROJECT_SUMMARY.md`。

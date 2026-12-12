@@ -33,6 +33,25 @@ async function render(url = "http://localhost/", env = {}, init = {}) {
 const previewOrigin = `https://${previewAnalyticsHost}`;
 const marketingUrl = previewOrigin + marketingPath;
 
+test("website rejects non-read methods before SSR and protects HTML without restricting scripts", async () => {
+  for (const [origin, mode] of [[previewOrigin, "preview"], ["https://annlonny.com", "production"]]) {
+    const runtime = { ANNLONNY_WEBSITE_MODE: mode };
+    const page = await render(origin, runtime);
+    assert.equal(page.status, 200);
+    assert.match(page.headers.get("content-security-policy"), /frame-ancestors 'none'/);
+    assert.equal(page.headers.get("x-content-type-options"), "nosniff");
+    assert.equal(page.headers.get("referrer-policy"), "strict-origin-when-cross-origin");
+    assert.match(page.headers.get("permissions-policy"), /microphone=\(\)/);
+    await page.body?.cancel();
+    for (const method of ["POST", "PUT", "DELETE"]) {
+      const blocked = await render(origin + "/", runtime, { method });
+      assert.equal(blocked.status, 405);
+      assert.equal(blocked.headers.get("allow"), "GET, HEAD");
+      assert.equal(await blocked.text(), "");
+    }
+  }
+});
+
 function postEvent(body, overrides = {}) {
   const { headers, ...init } = overrides;
   return { method: "POST", body, ...init, headers: { Origin: previewOrigin, "Content-Type": "application/json", ...headers } };

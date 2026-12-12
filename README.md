@@ -242,9 +242,9 @@ git push -u origin main
 
 ## 未來更新網站
 
-1. 確認舊 Vercel 專案已隔離 Git 自動部署，且正式 Worker 未連接 Git。完成首次同步後，以最新 GitHub `main` 作為開發基準，另開分支。
+1. Vercel Git 隔離及 `main` 同步暫緩；目前從 GitHub `codex/cloudflare-production` 另開開發分支。此分支的推送仍可能觸發 Vercel Preview，不會更新舊站正式部署。正式 Cloudflare Worker 不連接 Git。
 2. 完成修改後依範圍執行 `pnpm run lint`、`pnpm run typecheck`、`pnpm run test`。使用測試設定發布至獨立 Preview Worker，核對防索引並請使用者驗收。
-3. 安全合併已驗收的版本至 `main`。合併不等於上線；取得使用者正式部署授權後，才使用上方正式建置與 Wrangler 設定發布。
+3. 隔離完成前，不推送或合併至 `main`；已驗收的修改以 Cloudflare 開發分支管理。合併不等於上線；取得使用者正式部署授權後，才使用上方正式建置與 Wrangler 設定發布。
 4. 上線後快查首頁、HTTPS、www 轉址、SEO、聯絡入口與 Worker 版本，並記錄來源 Commit。官網與 Snow Journey 使用獨立 Repository、Worker、部署及資料，不得互相改動。
 
 ## 未來增加照片教學或 YouTube

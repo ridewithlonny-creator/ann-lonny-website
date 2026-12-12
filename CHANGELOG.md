@@ -8,6 +8,8 @@
 
 ### Documentation
 
+- 記錄已驗證的 Search Console、Sitemap、既有 Web Analytics 及暫行 Cloudflare 開發基準。
+
 - 記錄 Cloudflare 正式版本備份、預覽驗收、人工授權部署與回退流程，並同步更新 `PROJECT_SUMMARY.md`。
 
 ### Added

@@ -4,6 +4,9 @@
 
 ## 核對基準
 
+- SEO 與分析（2026 年 12 月 12 日）：Search Console 網域資源已以根網域 TXT 驗證；Sitemap 已提交，首頁通過即時檢查並已要求索引，但尚未收錄。Cloudflare Web Analytics 原已啟用，自動注入單一 beacon；未增加追蹤工具或重部署。
+- 暫以 `codex/cloudflare-production`（`4e3418f`）為開發基準；Vercel Git 隔離與 `main` 同步暫緩，禁止推送 `main`。分析的精確主機篩選在現有方案不可用；未來啟用其他子網域前須重查範圍。公開隱私聲明仍稱沒有網站分析，應另行核准修正。
+
 - 正式 Cloudflare 程式版本已用 `backup-cloudflare-production-2026-12-12` 備份；Tag 指向實際部署的 `387936c`。正式部署採人工作業，必須經使用者授權。
 
 - Cloudflare 遷移第二階段（2026 年 12 月 12 日）：正式官網為 https://annlonny.com/，使用獨立 `annlonny-website` Worker。正式產物提交 `387936c`，Cloudflare Version `1eeacd42-df2c-46bf-ae5e-531d6b3461ae`；GitHub main 與原 Vercel 站保留。WWW 與官網根網域的 HTTP 透過精確的 Cloudflare 規則 301 到 HTTPS 主網址。

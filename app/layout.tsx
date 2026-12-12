@@ -1,27 +1,35 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import { siteConfig } from "./content";
 import "./globals.css";
 
-export async function generateMetadata(): Promise<Metadata> {
+const officialOrigin = "https://annlonny.com";
+const organization = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: siteConfig.brandName,
+  url: `${officialOrigin}/`,
+  sameAs: [siteConfig.sharedInstagramUrl],
+};
+const organizationJson = JSON.stringify(organization).replace(/</g, "\\u003c");
+
+async function getOrigin() {
   const requestHeaders = await headers();
   const host = requestHeaders.get("host") ?? "localhost:3000";
   const forwardedProtocol = requestHeaders.get("x-forwarded-proto");
   const protocol = forwardedProtocol ?? (host.startsWith("localhost") ? "http" : "https");
-  const baseUrl = `${protocol}://${host}`;
-  const primaryUrl = baseUrl === "https://annlonny.com" ? `${baseUrl}/` : baseUrl;
+  return `${protocol}://${host}`;
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const baseUrl = await getOrigin();
+  const primaryUrl = baseUrl === officialOrigin ? `${baseUrl}/` : baseUrl;
 
   return {
-    ...(baseUrl === "https://annlonny.com" ? { metadataBase: new URL(primaryUrl) } : {}),
-    title: "Ann&Lonny｜專屬雙板與單板課程",
+    ...(baseUrl === officialOrigin ? { metadataBase: new URL(primaryUrl) } : {}),
+    title: "北海道二世谷中文滑雪教練｜Ann&Lonny 雙板・單板私人課程",
     description:
-      "由 Ann 與 Lonny 提供個人化雙板與單板課程，根據你的程度、目標與信心安排安全、專業且有趣的雪上學習體驗。",
-    keywords: [
-      "ski lessons",
-      "snowboard lessons",
-      "private ski instructor",
-      "滑雪課程",
-      "單板課程",
-    ],
+      "Ann 與 Lonny 在日本北海道及澳洲 Perisher 提供中英文雙板與單板私人教學。查看課程價格、教練資格、學生評價與訂課方式。",
     icons: {
       icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
     },
@@ -60,14 +68,20 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const isOfficialSite = (await getOrigin()) === officialOrigin;
   return (
     <html lang="zh-Hant">
-      <body>{children}</body>
+      <body>
+        {isOfficialSite && (
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: organizationJson }} />
+        )}
+        {children}
+      </body>
     </html>
   );
 }

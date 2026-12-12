@@ -60,7 +60,11 @@ test("Cloudflare preview is noindex and does not expose an indexable sitemap or 
     assert.equal(response.status, status, path);
     assert.equal(response.headers.get("x-robots-tag"), "noindex, nofollow", path);
     if (path === "/") {
-      assert.ok((await response.text()).includes(`href="${origin}"`));
+      const html = await response.text();
+      assert.match(html, /北海道二世谷中文滑雪教練/);
+      assert.ok(html.includes(`href="${origin}"`));
+      assert.ok(html.includes(`content="${origin}/og.png"`));
+      assert.doesNotMatch(html, /<script\b[^>]*type="application\/ld\+json"/i);
     } else {
       await response.body?.cancel();
     }
@@ -79,6 +83,15 @@ test("Cloudflare production metadata and sitemap use the brand host without prev
   }
   assert.doesNotMatch(html, /noindex|\/api\/marketing-event/i);
   assert.match(html, /https:\/\/annlonny\.com\/og\.png/);
+  const jsonLd = [...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([^<]*)<\/script>/gi)];
+  assert.equal(jsonLd.length, 1);
+  assert.deepEqual(JSON.parse(jsonLd[0][1]), {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "Ann&Lonny",
+    url: "https://annlonny.com/",
+    sameAs: ["https://www.instagram.com/alcouplelife/"],
+  });
   const sitemap = await render("https://annlonny.com/sitemap.xml", env);
   assert.equal(sitemap.status, 200);
   assert.match(await sitemap.text(), /<loc>https:\/\/annlonny\.com\/<\/loc>/);
@@ -115,6 +128,10 @@ test("Japan pricing explains the training behind the lesson value without changi
   assert.match(pricing, /安排適合自己的練習/);
   assert.match(pricing, /110,000/);
   assert.match(pricing, /130,000/);
+  assert.match(pricing, /雙板與單板私人課程價格/);
+  assert.match(pricing, /<caption>日本北海道全日雙板與單板私人課程<\/caption>/);
+  assert.match(pricing, /全日課費用（含稅／每組）/);
+  assert.equal(content.en.pricing.caption, "Hokkaido private ski & snowboard lessons · Full day");
   assert.match(pricing, /每組 1 位教練，最多 4 人/);
   assert.match(pricing, /5 小時教學＋1 小時用餐/);
 });
@@ -152,8 +169,11 @@ test("server-renders the Ann&Lonny website and launch metadata", async () => {
 
   const html = await response.text();
   assert.match(html, /<html lang="zh-Hant">/i);
-  assert.match(html, /<title>Ann&amp;Lonny｜專屬雙板與單板課程<\/title>/i);
-  assert.match(html, /<meta name="description" content="由 Ann 與 Lonny 提供個人化雙板與單板課程/i);
+  assert.match(html, /<title>北海道二世谷中文滑雪教練｜Ann&amp;Lonny 雙板・單板私人課程<\/title>/i);
+  assert.match(html, /<meta name="description" content="Ann 與 Lonny 在日本北海道及澳洲 Perisher 提供中英文雙板與單板私人教學。查看課程價格、教練資格、學生評價與訂課方式。"/);
+  assert.match(html, /<meta property="og:title" content="Ann&amp;Lonny｜專屬雙板與單板課程"/i);
+  assert.match(html, /<meta name="twitter:title" content="Ann&amp;Lonny｜專屬雙板與單板課程"/i);
+  assert.doesNotMatch(html, /<meta name="keywords"/i);
   assert.match(html, /<meta property="og:image" content="https?:\/\/[^\"]+\/og\.png"/i);
   assert.match(html, /<meta property="og:image:width" content="1200"/i);
   assert.match(html, /<meta property="og:image:height" content="630"/i);

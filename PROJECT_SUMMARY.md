@@ -4,7 +4,7 @@
 
 ## 核對基準
 
-- 2026-12-13：Phase 10B 在獨立分支 `codex/seo-pricing-discoverability` 更新首頁搜尋標題、描述與雙語價目表導讀，並為正式網域準備 Organization JSON-LD。保持社群分享、價格、訂課及單一網址架構不變；尚未正式發布。
+- 2026-12-13 00:34:44（JST）：Phase 10B 正式發布。來源為 `codex/seo-pricing-discoverability` 的 `4e71d5dd2dacce2771c1b3dfbf69686035a5d4d3`，Worker Version `f44b5042-e884-4f74-b88c-514303048bae`，備份 Tag `backup-cloudflare-seo-10b-2026-12-13` 指向實際部署提交。候選版自動化 15／15、人工驗收 8／8，發布前重點測試 3／3。正式首頁更新搜尋標題、描述、雙語價目表與 Organization JSON-LD；社群分享、價格、訂課、單一網址及 Web Analytics 維持。Search Console 即時測試抓到新標題，已提出一次重新檢索要求。Phase 8C Worker `7f3b145d-c62c-4a3b-9847-516809e9e788` 保留為安全回退基準。
 
 - 2026-12-13：使用者確認 Phase 5 11／11、Phase 8B 14／14、Phase 8C 10／10 通過，並解除 Vercel Git 連接、啟用 All Deployments 保護。Vercel 舊站只保留非公開歷史部署；Cloudflare 是唯一正式官網平台。未獲發布授權的 Phase 7 Analytics 保留獨立開發分支。GitHub `main` 的目標是已驗收正式程式與發布文件，不觸發自動部署。Search Console 已確認首頁收錄，Sitemap 成功讀取；暫不修改 SEO 架構。
 

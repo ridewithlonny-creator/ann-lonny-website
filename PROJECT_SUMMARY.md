@@ -4,6 +4,8 @@
 
 ## 核對基準
 
+- 2026-12-12：Phase 8B 使用 React／RSC 19.3.1、vinext 1.4.8、Next 16.5.1、Vite 8.4.2 及 plugin-rsc 0.5.41。正式候選分支 `codex/security-8b-rc` 不含自訂事件；完整開發分支 `codex/privacy-first-marketing-analytics` 保留 Preview 事件。兩者均未正式部署。切換分支後使用獨立 node_modules、凍結 lockfile 重裝及重建，不使用舊版建置產物。
+
 - 2026-12-12：Phase 7B／8 僅部署至 Preview（來源 `e819308`，版本 `f30c99ce-06f0-4545-b9f7-54cd7d88d434`），保留 noindex。免費 Analytics Engine 已啟用，`annlonny_website_marketing_preview` 加權 SQL 查得 6 筆模擬事件，非真實學生行為。Phase 5 舊 Preview：`ad490f7a-305a-4d68-a37c-f460bdfca21f`。
 
 - Phase 8：官網 Workers 模式只讓事件端點處理 POST，其餘請求只接受 GET／HEAD；HTML 回應限制嵌入、物件、基底網址與不使用的裝置權限。正式站仍未部署此修正。需另行核對 React Server Components 相依版本更新。

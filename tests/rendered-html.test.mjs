@@ -3,6 +3,10 @@ import { access, readFile, stat } from "node:fs/promises";
 import test from "node:test";
 import { content } from "../app/content.ts";
 import { classifySource, createMarketingRecorder, eventBlobs, marketingPath, previewAnalyticsHost } from "../app/marketing-analytics.ts";
+import { registerPrerenderCloudflareLoader } from "../node_modules/vinext/dist/build/prerender-cloudflare-loader.js";
+
+// Use vinext's own Node adapter for the Worker-only tracing import.
+registerPrerenderCloudflareLoader();
 
 const projectRoot = new URL("../", import.meta.url);
 const publicRoot = new URL("../public/", import.meta.url);
@@ -174,7 +178,11 @@ test("Cloudflare production metadata and sitemap use the brand host without prev
   assert.equal(homepage.status, 200);
   assert.equal(homepage.headers.get("x-robots-tag"), null);
   const html = await homepage.text();
-  assert.match(html, /<link rel="canonical" href="https:\/\/annlonny\.com\/"/);
+  // vinext normalises an origin-only URL by omitting the trailing slash.
+  for (const tag of [/<link rel="canonical" href="([^"]+)"/, /<meta property="og:url" content="([^"]+)"/]) {
+    assert.equal(new URL(html.match(tag)?.[1]).href, "https://annlonny.com/");
+  }
+  assert.doesNotMatch(html, /noindex|\/api\/marketing-event/i);
   assert.match(html, /https:\/\/annlonny\.com\/og\.png/);
   const sitemap = await render("https://annlonny.com/sitemap.xml", env);
   assert.equal(sitemap.status, 200);
@@ -255,7 +263,7 @@ test("server-renders the Ann&Lonny website and launch metadata", async () => {
   assert.match(html, /<meta property="og:image:width" content="1200"/i);
   assert.match(html, /<meta property="og:image:height" content="630"/i);
   assert.match(html, /<meta name="twitter:card" content="summary_large_image"/i);
-  assert.match(html, /<link rel="icon" href="\/favicon\.svg" type="image\/svg\+xml"/i);
+  assert.match(html, /<link\b[^>]*\brel="icon" href="\/favicon\.svg" type="image\/svg\+xml"/i);
   assert.match(html, /<main id="main-content">/i);
   assert.match(html, /<div class="language-switcher" aria-label="選擇語言">/i);
   assert.match(html, /aria-pressed="true">繁中<\/button>/i);

@@ -4,7 +4,7 @@
 
 ## 核對基準
 
-- Phase 10C（Preview 候選）：中文 `/`、英文 `/en/` 使用同一頁面元件，依網址 SSR；`/en` 由 Worker 轉至 `/en/` 並保留查詢參數。地區選擇以 `pricing=australia`／`booking=australia` 保留，移除語言偏好 localStorage。正式模式的 canonical、hreflang、Sitemap 與品牌標記已涵蓋兩語；不變更正式部署。vinext 1.4.8 的預先渲染／Static Assets 方案暫不啟用，仍須處理查詢參數、RSC、安全標頭與正式／Preview 產物隔離。
+- 2026-12-13 01:05:07（JST）：Phase 10C 雙語 SSR 正式發布。中文 `/`、英文 `/en/` 共用頁面元件，`/en` 以 308 轉址並保留查詢參數；澳洲價格及訂課選擇使用網址保存，停止寫入語言偏好。正式版含雙向 hreflang、各自 canonical、雙語 Sitemap、共用 Organization 實體；不啟用預先渲染、HTML 快取或自訂事件。部署來源 `d6c1e54c8645c5ad2d7e8613138f5bd6a0856e6b`，Worker Version `f49365ab-38f8-4670-b5c1-c2007706a136`，正式備份 Tag `backup-cloudflare-multilingual-10c-2026-12-13`。候選測試 16／16、發布前重點回歸 6／6，實體裝置人工驗收未回報。Google 即時測試兩頁可索引，只提出一次英文索引要求；Phase 10B 正式版本保留回退。
 
 - 2026-12-13 00:34:44（JST）：Phase 10B 正式發布。來源為 `codex/seo-pricing-discoverability` 的 `4e71d5dd2dacce2771c1b3dfbf69686035a5d4d3`，Worker Version `f44b5042-e884-4f74-b88c-514303048bae`，備份 Tag `backup-cloudflare-seo-10b-2026-12-13` 指向實際部署提交。候選版自動化 15／15、人工驗收 8／8，發布前重點測試 3／3。正式首頁更新搜尋標題、描述、雙語價目表與 Organization JSON-LD；社群分享、價格、訂課、單一網址及 Web Analytics 維持。Search Console 即時測試抓到新標題，已提出一次重新檢索要求。Phase 8C Worker `7f3b145d-c62c-4a3b-9847-516809e9e788` 保留為安全回退基準。
 

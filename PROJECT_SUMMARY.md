@@ -4,11 +4,11 @@
 
 ## 核對基準
 
-- Cloudflare 遷移第二階段：新增官網專用正式 Worker 設定與防止預覽標頭混入的建置檢查；獨立於預覽與 Snow Journey。GitHub main 與原 Vercel 站保留。
+- Cloudflare 遷移第二階段（2026 年 12 月 12 日）：正式官網為 https://annlonny.com/，使用獨立 `annlonny-website` Worker。正式產物提交 `387936c`，Cloudflare Version `1eeacd42-df2c-46bf-ae5e-531d6b3461ae`；GitHub main 與原 Vercel 站保留。WWW 與官網根網域的 HTTP 透過精確的 Cloudflare 規則 301 到 HTTPS 主網址。
 
 - Cloudflare 遷移第一階段（2026 年 12 月 12 日）：以 Vercel 正式提交 `a093074` 為基準，保留既有 vinext 與原生 Next.js 建置；Cloudflare 預覽使用獨立 Worker、靜態資源優先及防索引，未切換正式網域。
 
-- 最後核對日期：2026 年 12 月 8 日。
+- 最後核對日期：2026 年 12 月 12 日。
 - 聯絡方式改善（已驗收）：手機版 LINE 使用已確認的加入好友連結；WeChat 可複製已公開的教練 ID，保留 QR Code 和手動複製備援。本次發布以 V2（`3eba496`）為基準，沿用 GitHub main 到 Vercel 的自動部署流程。
 - V2（已驗收）：依校方會議更新日本北海道合作雪校與雙語 FAQ。帳單發送者及資料分享對象不從合作關係推定。本版以 `4e4098a` 為基準。
 - Phase 1 已依使用者人工驗收發布：`67ba19260a2dc804bc81356a159aeee7d888a677` 由 `codex/content-conversion-phase1` 快轉推送 GitHub main，Vercel Production 為 READY，原正式網址已對應此 Commit；中英文主要文字、FAQ 及語言切換已核對，瀏覽器無錯誤。備份 Tag 與原始工作目錄保留，後續文件提交不改網站程式。

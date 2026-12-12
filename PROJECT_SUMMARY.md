@@ -7,6 +7,7 @@
 - SEO 與分析（2026 年 12 月 12 日）：Search Console 網域資源已以根網域 TXT 驗證；Sitemap 已提交，首頁通過即時檢查並已要求索引，但尚未收錄。Cloudflare Web Analytics 原已啟用，自動注入單一 beacon；未增加追蹤工具或重部署。
 - 暫以 `codex/cloudflare-production`（`4e3418f`）為開發基準；Vercel Git 隔離與 `main` 同步暫緩，禁止推送 `main`。Web Analytics Free 不提供自動注入的篩選規則；未來啟用其他子網域前，須另外驗證主機隔離。
 - Phase 5 開發分支已修正中英文隱私聲明，說明正式官網的 Cloudflare Web Analytics 用途與範圍；正式站仍保留舊版聲明，待驗收及正式部署授權。此次不變更 Analytics 設定。
+- Phase 7 在 Phase 5 基礎上新增自訂事件 MVP：瀏覽、聯絡操作、地區與語言；只允許既有官網 Preview 主機寫入獨立 Analytics Engine 資料集。正式設定未綁定、不收集；原 Web Analytics、Search Console 與 Snow Journey 不變。查詢與發布限制見 README。
 
 - 正式 Cloudflare 程式版本已用 `backup-cloudflare-production-2026-12-12` 備份；Tag 指向實際部署的 `387936c`。正式部署採人工作業，必須經使用者授權。
 

@@ -6,6 +6,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- 新增僅限官網 Preview 的隱私優先行銷事件、雙語告知、可重用查詢與回歸測試，並更新 `PROJECT_SUMMARY.md`。
+
 ### Fixed
 
 - 修正中英文隱私聲明，補充 Cloudflare Web Analytics 的用途與範圍，並更新回歸測試及 `PROJECT_SUMMARY.md`。

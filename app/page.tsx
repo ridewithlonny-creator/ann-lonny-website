@@ -13,10 +13,11 @@ import {
   siteConfig,
   testimonials,
 } from "./content";
+import { recordContact, recordMarketingEvent, type ContactPerson } from "./marketing-analytics";
 
 const contactPeople = ["lonny", "ann"] as const;
 
-function WeChatContact({ id, href, name, locale }: { id: string; href: string; name: string; locale: Locale }) {
+function WeChatContact({ id, href, name, locale, person }: { id: string; href: string; name: string; locale: Locale; person: ContactPerson }) {
   const [status, setStatus] = useState<"copying" | "copied" | "failed" | null>(null);
   const t = content[locale].contact;
   const label = t.platforms.wechat;
@@ -27,6 +28,7 @@ function WeChatContact({ id, href, name, locale }: { id: string; href: string; n
     try {
       await navigator.clipboard.writeText(id);
       setStatus("copied");
+      recordContact(person, "wechat", "copy_id");
     } catch {
       setStatus("failed");
     }
@@ -34,7 +36,7 @@ function WeChatContact({ id, href, name, locale }: { id: string; href: string; n
 
   return (
     <div className="wechat-contact">
-      <a className="contact-button contact-desktop" href={href} target="_blank" rel="noreferrer" aria-label={`${name} — ${label} — ${t.viewQr}`}>
+      <a className="contact-button contact-desktop" href={href} target="_blank" rel="noreferrer" aria-label={`${name} — ${label} — ${t.viewQr}`} onClick={() => recordContact(person, "wechat", "view_qr")}>
         <span className="contact-button-copy"><span>{label}</span><small>{detail}</small></span>
         <i aria-hidden="true">↗</i>
       </a>
@@ -45,7 +47,7 @@ function WeChatContact({ id, href, name, locale }: { id: string; href: string; n
             <small>{detail}</small>
           </span>
         </button>
-        <a className="wechat-qr-link" href={href} target="_blank" rel="noreferrer" aria-label={`${t.viewQr} — ${name} — ${label}`}>{t.viewQr}</a>
+        <a className="wechat-qr-link" href={href} target="_blank" rel="noreferrer" aria-label={`${t.viewQr} — ${name} — ${label}`} onClick={() => recordContact(person, "wechat", "view_qr")}>{t.viewQr}</a>
         <p className="wechat-feedback" role="status">
           {status === "copied" ? t.weChatCopied : status === "failed" ? t.weChatCopyFallback : ""}
         </p>
@@ -85,6 +87,7 @@ export default function Home() {
   const activeBooking = t.booking.regions[bookingRegion];
 
   useEffect(() => {
+    recordMarketingEvent({ event: "page_view" });
     const storedLocale = window.localStorage.getItem("site-locale") as Locale | null;
     if (storedLocale === "en" || storedLocale === "zh") {
       // Restore the saved preference after hydration to avoid a server/client text mismatch.
@@ -130,6 +133,7 @@ export default function Home() {
   );
 
   const changeLocale = (nextLocale: Locale) => {
+    if (nextLocale !== locale) recordMarketingEvent({ event: "language_change", value: nextLocale === "zh" ? "zh-Hant" : "en" });
     setLocale(nextLocale);
     setMenuOpen(false);
     setCopyResult(null);
@@ -398,7 +402,10 @@ export default function Home() {
                 type="button"
                 className={bookingRegion === region ? "is-active" : ""}
                 aria-pressed={bookingRegion === region}
-                onClick={() => setBookingRegion(region)}
+                onClick={() => {
+                  if (region !== bookingRegion) recordMarketingEvent({ event: "region_select", value: region });
+                  setBookingRegion(region);
+                }}
               >
                 {t.booking.regions[region].label}
               </button>
@@ -445,7 +452,10 @@ export default function Home() {
                 className={pricingRegion === region ? "is-active" : ""}
                 aria-pressed={pricingRegion === region}
                 aria-controls="pricing-region-panel"
-                onClick={() => setPricingRegion(region)}
+                onClick={() => {
+                  if (region !== pricingRegion) recordMarketingEvent({ event: "region_select", value: region });
+                  setPricingRegion(region);
+                }}
               >
                 {t.pricing.regions[region]}
               </button>
@@ -575,11 +585,11 @@ export default function Home() {
                       const line = siteConfig.contact[person].line;
                       return (
                         <div className="line-contact" key={platform.key}>
-                          <a className="contact-button contact-mobile" href={line.href} aria-label={`${t.contact.lineAdd} — ${name}`}>
+                          <a className="contact-button contact-mobile" href={line.href} aria-label={`${t.contact.lineAdd} — ${name}`} onClick={() => recordContact(person, "line", "open_link")}>
                             <span className="contact-button-copy"><span>{t.contact.lineAdd}</span><small>{line.detail[locale]}</small></span>
                             <i aria-hidden="true">↗</i>
                           </a>
-                          <a className="contact-button contact-desktop" href={line.qrHref} target="_blank" rel="noreferrer" aria-label={`${name} — ${label} — ${t.contact.viewQr}`}>
+                          <a className="contact-button contact-desktop" href={line.qrHref} target="_blank" rel="noreferrer" aria-label={`${name} — ${label} — ${t.contact.viewQr}`} onClick={() => recordContact(person, "line", "view_qr")}>
                             <span className="contact-button-copy"><span>{label}</span><small>{line.detail[locale]}</small></span>
                             <i aria-hidden="true">↗</i>
                           </a>
@@ -590,9 +600,9 @@ export default function Home() {
                     if (platform.key === "wechat") {
                       const wechat = siteConfig.contact[person].wechat;
                       return wechat.id ? (
-                        <WeChatContact key={`${platform.key}-${locale}`} id={wechat.id} href={wechat.href} name={name} locale={locale} />
+                        <WeChatContact key={`${platform.key}-${locale}`} id={wechat.id} href={wechat.href} name={name} locale={locale} person={person} />
                       ) : (
-                        <a key={platform.key} className="contact-button" href={wechat.href} target="_blank" rel="noreferrer" aria-label={`${name} — ${label} — ${t.contact.viewQr}`}>
+                        <a key={platform.key} className="contact-button" href={wechat.href} target="_blank" rel="noreferrer" aria-label={`${name} — ${label} — ${t.contact.viewQr}`} onClick={() => recordContact(person, "wechat", "view_qr")}>
                           <span className="contact-button-copy"><span>{label}</span><small>{t.contact.viewQr}</small></span>
                           <i aria-hidden="true">↗</i>
                         </a>
@@ -609,6 +619,7 @@ export default function Home() {
                         target="_blank"
                         rel="noreferrer"
                         aria-label={detail ? `${label} — ${detail}` : label}
+                        onClick={() => recordContact(person, platform.key, "open_link")}
                       >
                         <span className="contact-button-copy">
                           <span>{label}</span>
@@ -640,7 +651,7 @@ export default function Home() {
           <h2 id="instagram-title">{t.social.title}</h2>
           <p className="section-lead">{t.social.description}</p>
           <p className="social-handle">@alcouplelife</p>
-          <a className="button button-primary" href={siteConfig.sharedInstagramUrl} target="_blank" rel="noopener noreferrer">
+          <a className="button button-primary" href={siteConfig.sharedInstagramUrl} target="_blank" rel="noopener noreferrer" onClick={() => recordContact("brand", "instagram", "open_link")}>
             {t.social.cta} <span aria-hidden="true">↗</span>
           </a>
         </div>
@@ -664,7 +675,7 @@ export default function Home() {
                   {contactPeople.map((person) => {
                     const href = buildContactHref(person, "instagram", locale);
                     return href ? (
-                      <a key={person} href={href} target="_blank" rel="noreferrer">
+                      <a key={person} href={href} target="_blank" rel="noreferrer" onClick={() => recordContact(person, "instagram", "open_link")}>
                         {t.contact.people[person].name} Instagram
                       </a>
                     ) : null;

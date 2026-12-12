@@ -510,6 +510,11 @@ export const content = {
               "We collect information you send directly through WhatsApp, LINE, WeChat or Instagram, information entered in a booking form provided after the initial enquiry, and necessary booking information shared with us by the relevant snow school. This website saves your language preference on your device. It does not use advertising cookies, user accounts or an online payment system. On our official website, we use Cloudflare Web Analytics to understand page views, traffic sources and loading performance so we can improve the website experience. Cloudflare Web Analytics does not use cookies or device fingerprinting to track individuals over time. We do not use analytics tools to build individual advertising profiles or send students' names, phone numbers, email addresses, message contents or private learning records as custom analytics events.",
           },
           {
+            title: "Custom analytics on the preview site",
+            body:
+              "Separate from Cloudflare Web Analytics, our preview site tests aggregate counts of page loads, broad traffic sources, and selected actions such as opening a contact link, viewing a QR code, copying a WeChat ID, or changing the region or language. We do not record the copied ID, full URLs, IP addresses or visitor identifiers as event fields, or use tracking cookies or device fingerprinting for these events. Preview test data is stored separately in Cloudflare Workers Analytics Engine for three months. Custom event collection is not enabled on our official website.",
+          },
+          {
             title: "How we use information",
             body:
               "We use personal information to answer enquiries, check instructor availability, recommend and plan suitable lessons, coordinate bookings and invoices, confirm payment and lesson details, support safety and communication during lessons, maintain necessary business records, and meet legal or administrative obligations. We do not sell personal information or use it for unrelated marketing without permission.",
@@ -813,6 +818,11 @@ export const content = {
             title: "資料如何取得",
             body:
               "我們會取得你透過 WhatsApp、LINE、WeChat 或 Instagram 主動傳送的資訊、初步確認後填入訂課表單的資料，以及相關雪校為安排課程而提供的必要訂課資訊。本網站會在你的裝置上保存語言偏好，不使用廣告 Cookie，也沒有會員帳號或線上付款系統。正式官網使用 Cloudflare Web Analytics 了解網站瀏覽情況、流量來源及載入效能，以改善網站使用體驗。Cloudflare Web Analytics 不使用 Cookie 或裝置指紋持續追蹤個人。我們不使用分析工具建立個人廣告追蹤檔案，也不將學生姓名、電話、Email、聯絡內容或私人學習紀錄作為自訂分析事件。",
+          },
+          {
+            title: "預覽站的自訂分析",
+            body:
+              "除了 Cloudflare Web Analytics，預覽站另行測試彙總統計頁面載入、概括的流量來源，以及開啟聯絡連結、查看 QR Code、複製 WeChat ID 或切換地區、語言等指定操作。我們不將複製的 ID、完整網址、IP 位址或訪客識別碼寫入事件欄位，也不為這些事件使用追蹤 Cookie 或裝置指紋。預覽測試資料獨立儲存在 Cloudflare Workers Analytics Engine，保留三個月。正式官網尚未啟用自訂事件收集。",
           },
           {
             title: "資料使用目的",

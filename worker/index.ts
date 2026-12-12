@@ -1,11 +1,14 @@
 /** Cloudflare Worker entry point for the vinext-starter template. */
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
+import { marketingPath } from "../app/marketing-analytics";
+import { handleMarketingEvent } from "./marketing-events";
 
 interface Env {
   ASSETS: Fetcher;
   DB: D1Database;
   ANNLONNY_WEBSITE_MODE?: "preview" | "production";
+  MARKETING_EVENTS?: Parameters<typeof handleMarketingEvent>[3];
   IMAGES?: {
     input(stream: ReadableStream): {
       transform(options: Record<string, unknown>): {
@@ -30,6 +33,7 @@ const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     const mode = env.ANNLONNY_WEBSITE_MODE;
+    if (url.pathname === marketingPath) return handleMarketingEvent(request, url, mode, env.MARKETING_EVENTS);
     const noIndex = mode === "preview" || (mode === "production" && url.origin !== "https://annlonny.com");
     const seoHeaders = new Headers();
     if (noIndex) seoHeaders.set("X-Robots-Tag", "noindex, nofollow");

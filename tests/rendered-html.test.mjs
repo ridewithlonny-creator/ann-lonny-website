@@ -2,11 +2,12 @@ import assert from "node:assert/strict";
 import { access, readFile, stat } from "node:fs/promises";
 import test from "node:test";
 import { content } from "../app/content.ts";
+import { classifySource, createMarketingRecorder, eventBlobs, marketingPath, previewAnalyticsHost } from "../app/marketing-analytics.ts";
 
 const projectRoot = new URL("../", import.meta.url);
 const publicRoot = new URL("../public/", import.meta.url);
 
-async function render(url = "http://localhost/", env = {}) {
+async function render(url = "http://localhost/", env = {}, init = {}) {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
   workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
   const { default: worker } = await import(workerUrl.href);
@@ -14,6 +15,7 @@ async function render(url = "http://localhost/", env = {}) {
   return worker.fetch(
     new Request(url, {
       headers: { accept: "text/html" },
+      ...init,
     }),
     {
       ASSETS: {
@@ -27,6 +29,110 @@ async function render(url = "http://localhost/", env = {}) {
     },
   );
 }
+
+const previewOrigin = `https://${previewAnalyticsHost}`;
+const marketingUrl = previewOrigin + marketingPath;
+
+function postEvent(body, overrides = {}) {
+  const { headers, ...init } = overrides;
+  return { method: "POST", body, ...init, headers: { Origin: previewOrigin, "Content-Type": "application/json", ...headers } };
+}
+
+test("marketing source classification only emits approved labels", () => {
+  assert.equal(classifySource("?utm_source=instagram", "", previewAnalyticsHost), "instagram");
+  assert.equal(classifySource("?utm_source=referral", "", previewAnalyticsHost), "referral");
+  assert.equal(classifySource("?utm_source=private%40example.test", "", previewAnalyticsHost), "other");
+  assert.equal(classifySource("?utm_source=instagram&utm_source=google", "", previewAnalyticsHost), "other");
+  assert.equal(classifySource("", "https://www.google.com.au/?example=private", previewAnalyticsHost), "google");
+  assert.equal(classifySource("", "https://fakeinstagram.com/", previewAnalyticsHost), "other");
+  assert.equal(classifySource("", "https://journey.annlonny.com/sensitive-path", previewAnalyticsHost), "snow-journey");
+  assert.equal(classifySource("", "", previewAnalyticsHost), "unknown");
+});
+
+test("preview event endpoint records fixed fields only and preserves noindex", async () => {
+  const points = [];
+  const env = { ANNLONNY_WEBSITE_MODE: "preview", MARKETING_EVENTS: { writeDataPoint: (point) => points.push(point) } };
+  const events = [
+    { event: "page_view", source: "instagram" },
+    { event: "contact_click", source: "referral", person: "ann", platform: "wechat", action: "copy_id" },
+    { event: "region_select", source: "unknown", value: "australia" },
+    { event: "language_change", source: "unknown", value: "en" },
+  ];
+  for (const event of events) {
+    const result = await render(marketingUrl, env, postEvent(JSON.stringify(event), {
+      headers: { Cookie: "secret=example", Referer: "https://example.test/private", "CF-Connecting-IP": "192.0.2.1" },
+    }));
+    assert.equal(result.status, 204);
+    assert.equal(result.headers.get("x-robots-tag"), "noindex, nofollow");
+    assert.equal(result.headers.get("access-control-allow-origin"), null);
+  }
+  assert.deepEqual(points, [
+    { indexes: ["page_view"], blobs: ["page_view", "instagram"] },
+    { indexes: ["contact_click"], blobs: ["contact_click", "referral", "ann", "wechat", "copy_id"] },
+    { indexes: ["region_select"], blobs: ["region_select", "unknown", "", "", "", "australia"] },
+    { indexes: ["language_change"], blobs: ["language_change", "unknown", "", "", "", "en"] },
+  ]);
+});
+
+test("marketing bypasses SSR and rejects invalid input or inactive environments", async () => {
+  let writes = 0;
+  const env = { ANNLONNY_WEBSITE_MODE: "preview", MARKETING_EVENTS: { writeDataPoint: () => writes++ } };
+  const valid = JSON.stringify({ event: "page_view", source: "unknown" });
+  const statuses = [
+    [marketingUrl, env, postEvent(valid, { method: "GET", body: undefined }), 405],
+    [marketingUrl, env, postEvent(valid, { headers: { Origin: "https://elsewhere.test" } }), 403],
+    [marketingUrl, env, postEvent(valid, { headers: { "Sec-Fetch-Site": "cross-site" } }), 403],
+    [marketingUrl + "?extra=1", env, postEvent(valid), 403],
+    [marketingUrl, env, postEvent(valid, { headers: { "Content-Type": "text/plain" } }), 415],
+    [marketingUrl, env, postEvent("x".repeat(257)), 413],
+    [marketingUrl, env, postEvent("{"), 400],
+    [marketingUrl, env, postEvent(valid.slice(0, -1) + ',"extra":"private"}'), 400],
+    [marketingUrl, env, postEvent(valid, { headers: { "Sec-GPC": "1" } }), 204],
+    [marketingUrl, { ...env, ANNLONNY_WEBSITE_MODE: "production" }, postEvent(valid), 404],
+    [marketingUrl, { ANNLONNY_WEBSITE_MODE: "preview" }, postEvent(valid), 404],
+    ["https://annlonny.com" + marketingPath, env, postEvent(valid), 404],
+  ];
+  for (const [url, runtime, init, status] of statuses) {
+    const response = await render(url, runtime, init);
+    assert.equal(response.status, status);
+    assert.equal(await response.text(), "");
+  }
+  assert.equal(writes, 0);
+  assert.equal(eventBlobs({ event: "contact_click", source: "unknown", person: "brand", platform: "wechat", action: "copy_id" }), null);
+  assert.equal(eventBlobs({ event: "lesson_interest", source: "unknown", value: "ski" }), null);
+  const broken = { ...env, MARKETING_EVENTS: { writeDataPoint() { throw new Error("unavailable"); } } };
+  assert.equal((await render(marketingUrl, broken, postEvent(valid))).status, 503);
+  assert.equal((await render(previewOrigin, broken)).status, 200);
+});
+
+test("client analytics is best effort and sends at most one page view per document", () => {
+  const record = createMarketingRecorder();
+  const calls = [];
+  const fetch = (...args) => {
+    calls.push(args);
+    return Promise.reject(new Error("offline"));
+  };
+  const location = { hostname: "annlonny.com", search: "?utm_source=instagram" };
+  const referrer = "https://example.test/private";
+  const page = { event: "page_view" };
+  record(page, location, referrer, false, fetch);
+  assert.equal(calls.length, 0);
+  location.hostname = previewAnalyticsHost;
+  record(page, location, referrer, true, fetch);
+  assert.equal(calls.length, 0);
+  assert.doesNotThrow(() => {
+    record(page, location, referrer, false, fetch);
+    record(page, location, referrer, false, fetch);
+    record({ event: "language_change", value: "en" }, location, referrer, false, fetch);
+  });
+  assert.equal(calls.length, 2);
+  const [path, init] = calls[0];
+  assert.equal(path, marketingPath);
+  assert.deepEqual(JSON.parse(init.body), { event: "page_view", source: "instagram" });
+  assert.equal(init.referrerPolicy, "origin");
+  assert.equal(init.credentials, "omit");
+  assert.equal(init.keepalive, true);
+});
 
 test("Cloudflare preview is noindex and does not expose an indexable sitemap or mask 404s", async () => {
   const origin = "https://annlonny-website-migration-preview.example.workers.dev";

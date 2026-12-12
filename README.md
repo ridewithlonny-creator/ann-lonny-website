@@ -240,6 +240,26 @@ git push -u origin main
 
 點擊 `Deploy` 會建立公開部署，必須由你本人確認後才能執行。
 
+## 行銷事件（僅 Preview）
+
+- 只有官網 Preview 的主機與設定會寫入 `annlonny_website_marketing_preview`。正式設定無綁定，端點回傳 404；不連接 RUM，不在瀏覽器提供查詢權限。移除 Preview 的 `MARKETING_EVENTS` 綁定可停止寫入，或重新部署 Phase 5 版本 `ad490f7a-305a-4d68-a37c-f460bdfca21f`。
+- 事件欄位：`blob1` 事件、`blob2` 來源、`blob3` 教練、`blob4` 聯絡平台、`blob5` 聯絡動作、`blob6` 地區或語言。Analytics Engine 提供時間戳記及取樣權重；index 只有事件類別。
+- 來源優先採明確的 `utm_source` 值，例如 `https://annlonny.com/?utm_source=instagram`、`https://annlonny.com/?utm_source=google`、`https://annlonny.com/?utm_source=referral`；這些網址目前不會在正式站收集自訂事件。沒有可信來源時為 `unknown`，不假設是朋友推薦。聯絡動作分為開啟連結、查看 QR Code、成功複製 WeChat ID；不記錄實際聯絡或訂課。課程卡片是靜態內容，未追蹤課程興趣。
+- 私下使用具 `Account Analytics Read` 權限的 [SQL API](https://developers.cloudflare.com/analytics/analytics-engine/sql-api/)，不把憑證放入程式。以下查詢可取得近七天 UTC 每日的各事件及維度估計次數；只看指定事件時，在 `WHERE` 加上 `AND blob1 = 'page_view'` 等固定值。
+
+```sql
+SELECT toDate(timestamp) AS day, blob1 AS event, blob2 AS source,
+       blob3 AS coach, blob4 AS platform, blob5 AS action, blob6 AS selection,
+       SUM(_sample_interval) AS estimated_events
+FROM annlonny_website_marketing_preview
+WHERE timestamp >= NOW() - INTERVAL '7' DAY
+GROUP BY day, event, source, coach, platform, action, selection
+ORDER BY day DESC, event, estimated_events DESC
+```
+
+- 不把自訂瀏覽次數和 Web Analytics 相加。若要比較聯絡與瀏覽，僅用同資料集、相同時間窗；標為「每百次瀏覽的聯絡操作」，不是獨立訪客、聯絡人數或轉換率。資料保留三個月。
+- 正式啟用前另行授權，先核對查詢權限、免費額度與防濫用措施，再準備獨立正式資料集、正式主機條件及如實的雙語聲明。Origin 不是真正的存取驗證；Preview 僅供短期驗收。
+
 ## 未來更新網站
 
 1. Vercel Git 隔離及 `main` 同步暫緩；目前從 GitHub `codex/cloudflare-production` 另開開發分支。此分支的推送仍可能觸發 Vercel Preview，不會更新舊站正式部署。正式 Cloudflare Worker 不連接 Git。

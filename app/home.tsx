@@ -76,14 +76,32 @@ function buildContactHref(
 }
 
 type Region = "japan" | "australia";
-export default function Home({ locale, initialBooking, initialPricing }: { locale: Locale; initialBooking: Region; initialPricing: Region }) {
+export default function Home({ locale, initialBooking, initialPricing, initialSearch }: { locale: Locale; initialBooking: Region; initialPricing: Region; initialSearch: string }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [bookingRegion, setBookingRegion] = useState(initialBooking);
   const [pricingRegion, setPricingRegion] = useState(initialPricing);
+  const [linkSuffix, setLinkSuffix] = useState(initialSearch);
   const [copyResult, setCopyResult] = useState<{ locale: Locale; status: "copying" | "copied" | "failed" } | null>(null);
   const copyStatus = copyResult?.locale === locale ? copyResult.status : null;
   const t = content[locale];
   const activeBooking = t.booking.regions[bookingRegion];
+
+  useEffect(() => {
+    const syncHash = () => {
+      const { search, hash } = window.location;
+      const target = document.getElementById(hash.slice(1));
+      setLinkSuffix(search + (target ? hash : ""));
+      return target;
+    };
+    const frame = requestAnimationFrame(() => {
+      syncHash()?.scrollIntoView({ behavior: "instant" });
+    });
+    window.addEventListener("hashchange", syncHash);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", syncHash);
+    };
+  }, []);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -121,6 +139,7 @@ export default function Home({ locale, initialBooking, initialPricing }: { local
     if (region === "australia") url.searchParams.set(key, "australia");
     else url.searchParams.delete(key);
     window.history.replaceState(window.history.state, "", url);
+    setLinkSuffix(url.search + url.hash);
     if (key === "booking") setBookingRegion(region);
     else setPricingRegion(region);
   };
@@ -178,7 +197,7 @@ export default function Home({ locale, initialBooking, initialPricing }: { local
 
           <div className="language-switcher" aria-label={t.nav.language}>
             <a
-              href="/"
+              href={`/${linkSuffix}`}
               hrefLang="zh-Hant"
               className={locale === "zh" ? "is-active" : ""}
               aria-current={locale === "zh" ? "page" : undefined}
@@ -187,7 +206,7 @@ export default function Home({ locale, initialBooking, initialPricing }: { local
               繁中
             </a>
             <a
-              href="/en/"
+              href={`/en/${linkSuffix}`}
               hrefLang="en"
               className={locale === "en" ? "is-active" : ""}
               aria-current={locale === "en" ? "page" : undefined}

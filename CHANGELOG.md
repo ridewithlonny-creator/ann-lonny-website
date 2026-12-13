@@ -8,6 +8,9 @@
 
 ### Added
 
+- Phase 12B：建置時預先產生 8 種雙語地區頁面，僅在 Preview 實驗，保留動態 SSR 與原安全限制。
+- 加入快照與原始 SSR 的內容及標頭對照測試，更新 README 和專案摘要的量測、驗收及回退說明。
+
 - 新增可獨立索引的中文與英文網址、對應 SEO metadata、hreflang 及雙網址 Sitemap。
 
 ### Changed

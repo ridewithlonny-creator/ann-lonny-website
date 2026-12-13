@@ -4,6 +4,9 @@
 
 ## 核對基準
 
+- 2026-12-13 10:34:08（JST）：Phase 12B 僅部署 Preview。分支 `codex/prerender-performance`，程式 `a2ab941`，版本 `05705120-06ba-42f1-91d3-529059a094fa`。原生 vinext 1.4.8 判定兩頁為動態；改於建置時用原 Worker 產生 8 份私有雙語地區頁面，保留 SSR 備援、安全檢查及原靜態資源。Preview 可退回 `1126cbd4-c868-4b92-94ba-ccc814b900ac`，正式版仍是 Phase 10C。未啟用自訂分析，實體驗收待回報。
+- 同日 Preview 桌面 Chrome 各 8 次導覽，Cloudflare 執行統計（JST 10:26–10:28 與 10:34:15–10:34:32）CPU P50 10.816 → 0.510 ms，P90／P99 86.916 → 0.897 ms，均無錯誤。瀏覽器請求至首位元組中位數 65 → 53 ms，load 結束中位數 190.5 → 209 ms。樣本小，不能推論正式站長期體感；HTML 仍消耗 Worker 請求。回退與測試方式見 README。
+
 - 2026-12-13 01:05:07（JST）：Phase 10C 雙語 SSR 正式發布。中文 `/`、英文 `/en/` 共用頁面元件，`/en` 以 308 轉址並保留查詢參數；澳洲價格及訂課選擇使用網址保存，停止寫入語言偏好。正式版含雙向 hreflang、各自 canonical、雙語 Sitemap、共用 Organization 實體；不啟用預先渲染、HTML 快取或自訂事件。部署來源 `d6c1e54c8645c5ad2d7e8613138f5bd6a0856e6b`，Worker Version `f49365ab-38f8-4670-b5c1-c2007706a136`，正式備份 Tag `backup-cloudflare-multilingual-10c-2026-12-13`。候選測試 16／16、發布前重點回歸 6／6，實體裝置人工驗收未回報。Google 即時測試兩頁可索引，只提出一次英文索引要求；Phase 10B 正式版本保留回退。
 
 - 2026-12-13 00:34:44（JST）：Phase 10B 正式發布。來源為 `codex/seo-pricing-discoverability` 的 `4e71d5dd2dacce2771c1b3dfbf69686035a5d4d3`，Worker Version `f44b5042-e884-4f74-b88c-514303048bae`，備份 Tag `backup-cloudflare-seo-10b-2026-12-13` 指向實際部署提交。候選版自動化 15／15、人工驗收 8／8，發布前重點測試 3／3。正式首頁更新搜尋標題、描述、雙語價目表與 Organization JSON-LD；社群分享、價格、訂課、單一網址及 Web Analytics 維持。Search Console 即時測試抓到新標題，已提出一次重新檢索要求。Phase 8C Worker `7f3b145d-c62c-4a3b-9847-516809e9e788` 保留為安全回退基準。

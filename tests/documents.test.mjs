@@ -1,0 +1,48 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { registerPrerenderCloudflareLoader } from "../node_modules/vinext/dist/build/prerender-cloudflare-loader.js";
+
+registerPrerenderCloudflareLoader();
+const mode = process.env.DOCUMENT_MODE;
+assert.ok(["production", "preview"].includes(mode), "Set DOCUMENT_MODE to the freshly built target");
+const { default: worker } = await import("../dist/server/website-" + mode + ".js");
+const { default: ssr } = await import("../dist/server/index.js");
+const origin = mode === "production" ? "https://annlonny.com" : "https://annlonny-website-migration-preview.ridewithlonny.workers.dev";
+const request = (path, init = {}, handler = worker) => handler.fetch(
+  new Request(origin + path, { headers: { accept: "text/html" }, ...init }),
+  { ANNLONNY_WEBSITE_MODE: mode }, { waitUntil() {} });
+
+test("built documents preserve SSR content, security and language-specific metadata", async () => {
+  for (const path of ["/", "/en/"]) {
+    for (const suffix of ["", "?booking=australia", "?pricing=australia", "?pricing=australia&booking=australia"]) {
+      const url = path + suffix;
+      const page = await request(url);
+      const reference = await request(url, {}, ssr);
+      assert.equal(page.status, 200);
+      assert.deepEqual(Object.fromEntries(page.headers), Object.fromEntries(reference.headers));
+      const html = await page.text();
+      const visible = text => text.replace(/<script(?! type="application\/ld\+json")[^>]*>[\s\S]*?<\/script>/g, "");
+      assert.ok(visible(html) === visible(await reference.text()), "different SSR markup: " + url);
+      assert.equal(html, await (await request(url)).text());
+      const head = await request(url, { method: "HEAD" });
+      assert.equal(head.status, 200);
+      assert.equal(await head.text(), "");
+    }
+  }
+});
+
+test("method checks, private modules, dynamic queries and RSC remain isolated", async () => {
+  assert.equal((await request("/", { method: "POST" })).status, 405);
+  for (const path of ["/website-" + mode + ".js", "/api/marketing-event", "/missing-page"]) {
+    assert.equal((await request(path)).status, 404);
+  }
+  const dynamic = await (await request("/en/?utm_source=example&booking=australia")).text();
+  assert.match(dynamic, /id="booking-australia"/);
+  assert.match(dynamic, /href="\/\?utm_source=example&amp;booking=australia"/);
+  const init = { headers: { accept: "text/html", rsc: "1" } };
+  const rsc = await request("/", init);
+  const live = await request("/", init, ssr);
+  assert.equal(rsc.status, live.status);
+  assert.equal(rsc.headers.get("location"), live.headers.get("location"));
+  assert.doesNotMatch(rsc.headers.get("content-type") ?? "", /text\/html/);
+});

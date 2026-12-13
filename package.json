@@ -9,8 +9,8 @@
   "scripts": {
     "dev": "node node_modules/vinext/dist/cli.js dev",
     "build": "node node_modules/vinext/dist/cli.js build",
-    "build:cloudflare-preview": "pnpm run build && node scripts/prepare-cloudflare-preview.mjs",
-    "build:cloudflare-production": "pnpm run build && node scripts/check-cloudflare-production.mjs",
+    "build:cloudflare-preview": "pnpm run build && node scripts/prepare-cloudflare-preview.mjs && node scripts/render-documents.mjs preview",
+    "build:cloudflare-production": "pnpm run build && node scripts/check-cloudflare-production.mjs && node scripts/render-documents.mjs production",
     "build:vercel": "next typegen && tsc --noEmit && next build",
     "start": "node node_modules/vinext/dist/cli.js start",
     "test": "node node_modules/vinext/dist/cli.js build && node --test tests/rendered-html.test.mjs",

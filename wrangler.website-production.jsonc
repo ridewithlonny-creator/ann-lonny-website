@@ -1,6 +1,6 @@
 {
   "name": "annlonny-website",
-  "main": "./dist/server/index.js",
+  "main": "./dist/server/website-production.js",
   "compatibility_date": "2026-05-15",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": false,

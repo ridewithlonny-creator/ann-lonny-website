@@ -26,8 +26,28 @@ interface ExecutionContext {
 // dangerouslyAllowSVG: true in next.config.js and uncomment below:
 // const imageConfig: ImageConfig = { dangerouslyAllowSVG: true };
 
+interface Snapshots {
+  mode: "production" | "preview";
+  origin: string;
+  pages: Record<string, string>;
+  headers: Record<string, string>;
+}
+
+// Only ordinary document navigations with an exact, built URL can use HTML.
+// Framework requests, extra parameters and duplicate keys stay on vinext.
+function snapshot(request: Request, url: URL, pages?: Snapshots) {
+  if (!pages || url.origin !== pages.origin || !request.headers.get("accept")?.includes("text/html")) return;
+  const html = pages.pages[url.pathname + url.search];
+  if (!html) return;
+  for (const key of request.headers.keys()) {
+    if (key === "rsc" || key.startsWith("next-") || key.startsWith("x-vinext-")) return;
+  }
+  if (request.headers.get("accept")?.includes("text/x-component")) return;
+  return new Response(request.method === "HEAD" ? null : html, { headers: pages.headers });
+}
+
 const worker = {
-  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext, pages?: Snapshots): Promise<Response> {
     const url = new URL(request.url);
     const mode = env.ANNLONNY_WEBSITE_MODE;
     const noIndex = mode === "preview" || (mode === "production" && url.origin !== "https://annlonny.com");
@@ -77,7 +97,8 @@ const worker = {
       headers.set("host", url.host);
       headers.set("x-forwarded-proto", url.protocol.slice(0, -1));
     }
-    const response = await handler.fetch(mode ? new Request(request, { headers }) : request, env, ctx);
+    const response = (mode && pages?.mode === mode && snapshot(request, url, pages))
+      || await handler.fetch(mode ? new Request(request, { headers }) : request, env, ctx);
     if (!mode) return response;
     const result = new Response(response.body, response);
     if (noIndex) result.headers.set("X-Robots-Tag", "noindex, nofollow");

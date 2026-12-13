@@ -96,6 +96,8 @@ const worker = {
     if (mode) {
       headers.set("host", url.host);
       headers.set("x-forwarded-proto", url.protocol.slice(0, -1));
+      // An empty agent bypasses vinext's blocking metadata rule, even with /.*/.
+      if (!headers.get("user-agent")) headers.set("user-agent", "AnnLonnyDocument/1.0");
     }
     const response = (mode && pages?.mode === mode && snapshot(request, url, pages))
       || await handler.fetch(mode ? new Request(request, { headers }) : request, env, ctx);

@@ -20,6 +20,11 @@
 
 ## [2026-12-13]
 
+- Phase 12E：修正預先渲染與無 User-Agent 的 SSR 請求將 metadata 串流到 head 外的問題，僅部署 Preview。
+- 新增原始 HTML 結構、8 種快照、動態 SSR 及 RSC 發布前檢查，更新 README 與專案摘要。
+
+- Phase 12D 正式驗證發現預先渲染的 SEO 標籤未位於初始 head，已回退 Phase 10C 並在專案摘要記錄復原結果。
+
 - 更新 Perisher 私人課資訊入口及雙語價格說明，保留原有訂課流程；同步更新預先渲染測試與專案摘要。
 
 - 正式發布 Phase 10C 中文與英文網址，驗證環境隔離、雙語 SEO 及語言切換，並向 Google 提出英文首頁索引要求。

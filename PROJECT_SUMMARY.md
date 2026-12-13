@@ -4,6 +4,10 @@
 
 ## 核對基準
 
+- 2026-12-13 15:39:51（JST）：Phase 12E 程式 `ecfab7c` 僅部署 Preview `5bb02c1a-8ef4-4f9a-b511-6eafbebb6955`。建置請求及無 User-Agent 的 SSR 備援使用非空識別，讓 vinext 遵循既有 blocking metadata 設定。兩種建置均強制檢查初始 head 與私有快照；正式模式及預覽各 19／19 通過，線上 8 種預覽回應與快照一致。正式站維持 Phase 10C，待補驗收及另行發布授權。
+
+- 2026-12-13（JST）：使用者回報 Phase 12C 補驗收完成。Phase 12D 於 15:22:27 以 `2e60a41` 部署 Worker `abd5ab11-5128-4299-a304-f3d5733a5210`，但正式預先渲染的原始 HTML 將標題、canonical 與 hreflang 放在初始 head 後的串流片段。15:23:23 已回退至 Phase 10C `f49365ab-38f8-4670-b5c1-c2007706a136`（100%），中英文首頁 200、初始 head 與單一 Web Analytics beacon 已恢復；Perisher 正式站也回到舊入口。新版僅留在既有 Preview，未推送、同步 main 或建立正式備份 Tag。
+
 - 2026-12-13：Phase 12C 預覽修正將澳洲價目表連至 Perisher 官方私人課資訊頁，說明價格於開賣後公布；維持原訂課流程、日本價目表與 Phase 12B 預先渲染架構，未正式發布。
 
 - 2026-12-13 10:34:08（JST）：Phase 12B 僅部署 Preview。分支 `codex/prerender-performance`，程式 `a2ab941`，版本 `05705120-06ba-42f1-91d3-529059a094fa`。原生 vinext 1.4.8 判定兩頁為動態；改於建置時用原 Worker 產生 8 份私有雙語地區頁面，保留 SSR 備援、安全檢查及原靜態資源。Preview 可退回 `1126cbd4-c868-4b92-94ba-ccc814b900ac`，正式版仍是 Phase 10C。未啟用自訂分析，實體驗收待回報。

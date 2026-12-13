@@ -15,7 +15,7 @@ export const japanLessonRates = [
 
 export const siteConfig = {
   sharedInstagramUrl: "https://www.instagram.com/alcouplelife/",
-  perisherLessonsUrl: "https://shop.perisher.com.au/perisher-private-lessons",
+  perisherPrivateLessonInfoUrl: "https://www.perisher.com.au/tickets-passes/snowsports-school/snowsports-school-private-lessons",
   brandName: "Ann&Lonny",
   features: {
     // Set to false to hide the student testimonials section.
@@ -300,7 +300,7 @@ export const content = {
       chooseRegion: "Choose lesson pricing region",
       regions: { japan: "Japan", australia: "Australia · Perisher" },
       title: "Ski & snowboard lesson prices",
-      intro: "See group prices in Hokkaido and how to check live prices and book at Perisher.",
+      intro: "See group prices in Hokkaido and where to find private lesson information and how to book at Perisher.",
       caption: "Hokkaido private ski & snowboard lessons · Full day",
       locationHeading: "Starting location",
       priceHeading: "Full day · per group, tax included",
@@ -319,9 +319,9 @@ export const content = {
       bookingNote: "Not sure which lesson suits you? Share your dates, group size and current ability, and we'll discuss the options. An enquiry is not a booking.",
       australia: {
         title: "Australia · Perisher lesson prices",
-        description: "Prices vary by lesson time and booking date. Check the latest price on the Perisher website, then contact us to confirm the lesson time and obtain the instructor name to request before booking.",
+        description: "Lesson prices vary by season, lesson date and time. Please refer to the official Perisher private lesson information. Prices will be available once lessons go on sale. Contact us before booking to confirm your lesson time and preferred instructor's name.",
         contact: "Confirm lesson time & instructor name",
-        link: "Check prices on the Perisher website",
+        link: "View Perisher Private Lessons",
       },
     },
     instructors: {
@@ -380,8 +380,8 @@ export const content = {
           label: "Australia · Perisher",
           steps: [
             {
-              title: "Step 1 — Check the Official Perisher Price",
-              text: "Check the current lesson price on the official Perisher website. Prices vary by lesson time and booking date.",
+              title: "Step 1 — Review Official Perisher Private Lesson Information",
+              text: "Review the official Perisher private lesson information. Prices are available once lessons go on sale and vary by season, lesson date and time.",
             },
             {
               title: "Step 2 — Confirm the Time and Instructor Name",
@@ -439,7 +439,7 @@ export const content = {
         {
           question: "How is the lesson price confirmed?",
           answer:
-            `In Japan, a full-day lesson starting in Hirafu or Annupuri costs JPY ${japanLessonRates[0].amount}; a lesson starting in Rusutsu costs JPY ${japanLessonRates[1].amount}. Prices include tax and cover one instructor for a group of up to 4 students, not a per-person fee. The day includes 5 teaching hours and a 1-hour meal break. Peak-season prices are the same; half-day lessons are not currently available. Lift passes, equipment rental, meals and transport are extra. For Australia, please check the current price on the official Perisher website, as prices vary by lesson time and booking date.`,
+            `In Japan, a full-day lesson starting in Hirafu or Annupuri costs JPY ${japanLessonRates[0].amount}; a lesson starting in Rusutsu costs JPY ${japanLessonRates[1].amount}. Prices include tax and cover one instructor for a group of up to 4 students, not a per-person fee. The day includes 5 teaching hours and a 1-hour meal break. Peak-season prices are the same; half-day lessons are not currently available. Lift passes, equipment rental, meals and transport are extra. For Australia, refer to the official Perisher private lesson information. Prices are available once lessons go on sale and vary by season, lesson date and time.`,
         },
         {
           question: "What happens if the weather is bad?",
@@ -608,7 +608,7 @@ export const content = {
       chooseRegion: "選擇課程價格地區",
       regions: { japan: "日本", australia: "澳洲 · Perisher" },
       title: "雙板與單板私人課程價格",
-      intro: "日本北海道課程按組收費；澳洲 Perisher 請查看雪場即時價格，並依當地流程訂課。",
+      intro: "日本北海道課程按組收費；澳洲 Perisher 請參考官方私人課資訊，並依當地流程訂課。",
       caption: "日本北海道全日雙板與單板私人課程",
       locationHeading: "上課起點",
       priceHeading: "全日課費用（含稅／每組）",
@@ -627,9 +627,9 @@ export const content = {
       bookingNote: "不確定適合怎麼上課？告訴我們日期、人數與目前程度，一起確認安排。詢問不代表訂課。",
       australia: {
         title: "澳洲 · Perisher 課程價格",
-        description: "價格依上課時段與訂課日期浮動，請至 Perisher 官網查看最新價格。確認價格後，請先聯絡我們確認上課時間與指定教練姓名，再進行訂課。",
+        description: "課程價格依雪季、上課日期及時段而異，請參考 Perisher 官方私人課資訊。實際價格將於課程開賣後公布。訂課前請先聯絡我們，確認上課時間及指定教練姓名。",
         contact: "確認上課時間與教練姓名",
-        link: "前往 Perisher 官網查看價格",
+        link: "查看 Perisher 私人課資訊",
       },
     },
     instructors: {
@@ -686,8 +686,8 @@ export const content = {
           label: "澳洲 · 新州 Perisher",
           steps: [
             {
-              title: "Step 1 — 查看 Perisher 官網價格",
-              text: "請先至 Perisher 官網查看目前的課程價格，價格會依上課時段與訂課日期浮動。",
+              title: "Step 1 — 查看 Perisher 官方私人課資訊",
+              text: "請先參考 Perisher 官方私人課資訊。價格於開賣後公布，依雪季、上課日期及時段而異。",
             },
             {
               title: "Step 2 — 確認時間與指定教練姓名",
@@ -745,7 +745,7 @@ export const content = {
         {
           question: "課程價格如何確認？",
           answer:
-            `日本全日課從 Hirafu（比羅夫） 或 Annupuri（安努普利） 開始為 ${japanLessonRates[0].amount} 日圓，從留壽都 Rusutsu 開始為 ${japanLessonRates[1].amount} 日圓，皆已含稅。費用為每位教練帶一組、最多 4 人的整組價格，不是每人費用。全日安排為 5 小時教學＋1 小時用餐，旺季價格相同，目前不提供半日課。雪票、雪具租借、餐飲與交通需另外支付。澳洲課程請以 Perisher 官方網站的即時價格為準，價格會依上課時段與訂課日期變動。`,
+            `日本全日課從 Hirafu（比羅夫） 或 Annupuri（安努普利） 開始為 ${japanLessonRates[0].amount} 日圓，從留壽都 Rusutsu 開始為 ${japanLessonRates[1].amount} 日圓，皆已含稅。費用為每位教練帶一組、最多 4 人的整組價格，不是每人費用。全日安排為 5 小時教學＋1 小時用餐，旺季價格相同，目前不提供半日課。雪票、雪具租借、餐飲與交通需另外支付。澳洲課程請參考 Perisher 官方私人課資訊；價格於開賣後公布，依雪季、上課日期及時段而異。`,
         },
         {
           question: "如果天氣不好怎麼辦？",

@@ -533,7 +533,7 @@ export default function Home({ locale, initialBooking, initialPricing, initialSe
                   <p>{t.pricing.australia.description}</p>
                 </div>
                 <div className="pricing-action">
-                  <a className="button button-primary" href={siteConfig.perisherLessonsUrl} target="_blank" rel="noreferrer">
+                  <a className="button button-primary" href={siteConfig.perisherPrivateLessonInfoUrl} target="_blank" rel="noreferrer">
                     {t.pricing.australia.link} <span aria-hidden="true">↗</span>
                   </a>
                   <a className="pricing-jump" href="#contact">{t.pricing.australia.contact}</a>

@@ -21,6 +21,11 @@ test("built documents preserve SSR content, security and language-specific metad
       assert.equal(page.status, 200);
       assert.deepEqual(Object.fromEntries(page.headers), Object.fromEntries(reference.headers));
       const html = await page.text();
+      if (suffix.includes("pricing=australia")) {
+        assert.ok(html.includes('href="https://www.perisher.com.au/tickets-passes/snowsports-school/snowsports-school-private-lessons"'));
+        assert.ok(html.includes(path === "/" ? "查看 Perisher 私人課資訊" : "View Perisher Private Lessons"));
+        assert.ok(html.includes(path === "/" ? "實際價格將於課程開賣後公布" : "Prices will be available once lessons go on sale"));
+      }
       const visible = text => text.replace(/<script(?! type="application\/ld\+json")[^>]*>[\s\S]*?<\/script>/g, "");
       assert.ok(visible(html) === visible(await reference.text()), "different SSR markup: " + url);
       assert.equal(html, await (await request(url)).text());

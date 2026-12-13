@@ -20,6 +20,8 @@
 
 ## [2026-12-13]
 
+- 正式發布 Phase 12F：上線 8 種預先渲染頁面、初始 head 檢查與 Perisher 官方私人課資訊入口，並記錄驗證、部署來源及回退基準。
+
 - Phase 12E：修正預先渲染與無 User-Agent 的 SSR 請求將 metadata 串流到 head 外的問題，僅部署 Preview。
 - 新增原始 HTML 結構、8 種快照、動態 SSR 及 RSC 發布前檢查，更新 README 與專案摘要。
 

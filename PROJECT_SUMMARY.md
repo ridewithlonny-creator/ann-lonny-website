@@ -4,6 +4,9 @@
 
 ## 核對基準
 
+- 2026-12-13 15:51:50（JST）：Phase 12F 正式發布，Worker `9533dd86-386e-485d-859a-48fd223b10c5` 承接 100% 流量。實際部署提交 `58746ed093facb6b174cb70502ae99079e08116c`（程式修復 `ecfab7c`），正式備份 `backup-cloudflare-prerender-12f-2026-12-13`。8 種正式原始 HTML 的 head 與私有快照驗證通過；SSR、RSC、安全、雙語操作和 Perisher 新入口亦通過。Web Analytics 單一 beacon、請求 200／204 已驗證，未核對 Dashboard 入帳。Phase 12C 人工補驗收完成；Phase 12E 六項未逐項回報。正式回退基準仍為 Phase 10C `f49365ab-38f8-4670-b5c1-c2007706a136`，回退會恢復 Perisher 舊入口。
+- 實際部署的 `dist` 檔案清單與個別 SHA-256 摘要雜湊為 `eabf71639b48d232c0db81cfece606b511ef6f6104ebac7ce6ffaabe86d18ee0`。上線初期 39 次混合執行，CPU P50／P90／P99 為 0.909／20.016／107.494 ms，0 錯誤；8 次固定頁面 TTFB 中位 87.5 ms，樣本不可用於推算長期效能。
+
 - 2026-12-13 15:39:51（JST）：Phase 12E 程式 `ecfab7c` 僅部署 Preview `5bb02c1a-8ef4-4f9a-b511-6eafbebb6955`。建置請求及無 User-Agent 的 SSR 備援使用非空識別，讓 vinext 遵循既有 blocking metadata 設定。兩種建置均強制檢查初始 head 與私有快照；正式模式及預覽各 19／19 通過，線上 8 種預覽回應與快照一致。正式站維持 Phase 10C，待補驗收及另行發布授權。
 
 - 2026-12-13（JST）：使用者回報 Phase 12C 補驗收完成。Phase 12D 於 15:22:27 以 `2e60a41` 部署 Worker `abd5ab11-5128-4299-a304-f3d5733a5210`，但正式預先渲染的原始 HTML 將標題、canonical 與 hreflang 放在初始 head 後的串流片段。15:23:23 已回退至 Phase 10C `f49365ab-38f8-4670-b5c1-c2007706a136`（100%），中英文首頁 200、初始 head 與單一 Web Analytics beacon 已恢復；Perisher 正式站也回到舊入口。新版僅留在既有 Preview，未推送、同步 main 或建立正式備份 Tag。

@@ -186,7 +186,7 @@ git push -u origin main
 
 使用 HTTPS 第一次推送時，Windows Credential Manager 或瀏覽器可能要求登入 GitHub；請由你本人完成登入並批准 Git 權限。
 
-## Phase 12E：僅供 Preview 驗收的預先渲染修正
+## Phase 12F：正式預先渲染與發布檢查
 
 - 兩種 Cloudflare 建置皆會先解析原始 HTML，再強制執行 `tests/documents.test.mjs` 比對 8 份私有快照、Worker 回應與 SSR。任一步驟失敗都不可部署；重新建置，勿沿用失敗的產物。
 - vinext 1.4.8 會在缺少 User-Agent 時略過既有的 `htmlLimitedBots`。保留建置請求的非空識別與 SSR 缺值備援，避免串流 metadata 落到 head 之外。升級 Next 時需確認測試用的內附 HTML 解析器仍可用。
@@ -194,7 +194,7 @@ git push -u origin main
 - 使用既有兩個 Cloudflare 建置指令。每次只建置一種環境，建置後以相同環境設定打包。先以 vinext 建置，再用該次 Worker 產生私有的 `dist/server/website-{preview,production}.js`，不放入 `dist/client`。Preview 網域若變更，必須同步更新產生器和測試的固定來源。
 - PowerShell：建置後設定 `$env:DOCUMENT_MODE = "preview"`（或 `"production"`），執行 `node --test tests/documents.test.mjs tests/rendered-html.test.mjs`。未包裝的 `dist/server/index.js` 為同一版 SSR 對照組，不能當作實驗版部署入口。
 - 僅一般 HTML 導覽的精確路徑及固定地區參數命中。其他參數、反向參數順序、RSC 等仍走 SSR。安全標頭、方法限制及 no-store 保留。若導入私人或請求相關內容，先停用相關快照並重新評估。
-- 回退 Preview：核對目標後以 `pnpm exec wrangler rollback 1126cbd4-c868-4b92-94ba-ccc814b900ac --config wrangler.website-preview.jsonc` 回到 Phase 10C；正式站已於 Phase 12D 回退。原始 SSR 建置與設定保留在 `cd3e01d`。
+- 回退 Preview：核對目標後以 `pnpm exec wrangler rollback 1126cbd4-c868-4b92-94ba-ccc814b900ac --config wrangler.website-preview.jsonc` 回到 Phase 10C。正式站在 Phase 12D 回退後以 Phase 12F 重新發布；正式回退基準仍為 Phase 10C Worker `f49365ab-38f8-4670-b5c1-c2007706a136`，回退也會恢復舊 Perisher 入口。原始 SSR 建置與設定保留在 `cd3e01d`。
 
 ## Cloudflare Workers 正式部署
 
